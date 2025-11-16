@@ -8,10 +8,10 @@
 //! - Common assertions
 
 use assert_cmd::Command;
-use std::path::{Path, PathBuf};
-use tempfile::{NamedTempFile, TempDir};
 use std::fs;
 use std::io::Write;
+use std::path::{Path, PathBuf};
+use tempfile::{NamedTempFile, TempDir};
 
 /// Get the path to the test fixtures directory
 pub fn fixtures_dir() -> PathBuf {
@@ -31,8 +31,7 @@ pub fn fixtures_dir() -> PathBuf {
 /// Panics if the fixture file cannot be read
 pub fn load_fixture(name: &str) -> String {
     let path = fixtures_dir().join(name);
-    fs::read_to_string(&path)
-        .unwrap_or_else(|e| panic!("Failed to read fixture {}: {}", name, e))
+    fs::read_to_string(&path).unwrap_or_else(|e| panic!("Failed to read fixture {}: {}", name, e))
 }
 
 /// Create a temporary XML file with the given content
@@ -49,14 +48,12 @@ pub fn load_fixture(name: &str) -> String {
 ///
 /// Panics if the file cannot be created or written
 pub fn create_temp_xml(content: &str) -> NamedTempFile {
-    let mut file = NamedTempFile::new()
-        .expect("Failed to create temporary file");
+    let mut file = NamedTempFile::new().expect("Failed to create temporary file");
 
     file.write_all(content.as_bytes())
         .expect("Failed to write to temporary file");
 
-    file.flush()
-        .expect("Failed to flush temporary file");
+    file.flush().expect("Failed to flush temporary file");
 
     file
 }
@@ -71,8 +68,7 @@ pub fn create_temp_xml(content: &str) -> NamedTempFile {
 ///
 /// Panics if the directory cannot be created
 pub fn create_temp_dir() -> TempDir {
-    TempDir::new()
-        .expect("Failed to create temporary directory")
+    TempDir::new().expect("Failed to create temporary directory")
 }
 
 /// Create a new Command for the `xml` CLI binary
@@ -154,8 +150,7 @@ mod tests {
         let content = r#"<?xml version="1.0"?><root>test</root>"#;
         let temp = create_temp_xml(content);
 
-        let read_content = fs::read_to_string(temp.path())
-            .expect("Failed to read temp file");
+        let read_content = fs::read_to_string(temp.path()).expect("Failed to read temp file");
 
         assert_eq!(read_content, content);
     }
@@ -182,10 +177,7 @@ mod tests {
 
     #[test]
     fn test_normalize_whitespace() {
-        assert_eq!(
-            normalize_whitespace("  hello   world  "),
-            "hello world"
-        );
+        assert_eq!(normalize_whitespace("  hello   world  "), "hello world");
         assert_eq!(
             normalize_whitespace("<root>\n  <child />\n</root>"),
             "<root> <child /> </root>"

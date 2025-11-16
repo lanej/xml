@@ -4,8 +4,8 @@
 //! This allows us to use quick-xml for streaming operations and roxmltree for XPath queries without
 //! exposing library implementation details to the CLI layer.
 
-use crate::utils::Result;
 use super::types::XPathResult;
+use crate::utils::Result;
 
 /// Trait for reading XML documents
 ///

@@ -113,7 +113,7 @@ mod tests {
 
     #[test]
     fn test_format_xml_with_trim() {
-        let xml = r#"<root>   <child>  text  </child>   </root>"#;
+        let xml = "<root>   <child>  text  </child>   </root>";
         let cursor = Cursor::new(xml.as_bytes());
         let result = format_xml(Box::new(cursor), 2, true).unwrap();
 
@@ -123,7 +123,7 @@ mod tests {
 
     #[test]
     fn test_format_xml_no_trim() {
-        let xml = r#"<root>   <child>  text  </child>   </root>"#;
+        let xml = "<root>   <child>  text  </child>   </root>";
         let cursor = Cursor::new(xml.as_bytes());
         let result = format_xml(Box::new(cursor), 2, false).unwrap();
 
@@ -133,7 +133,7 @@ mod tests {
 
     #[test]
     fn test_format_xml_nested() {
-        let xml = r#"<root><level1><level2><level3>deep</level3></level2></level1></root>"#;
+        let xml = "<root><level1><level2><level3>deep</level3></level2></level1></root>";
         let cursor = Cursor::new(xml.as_bytes());
         let result = format_xml(Box::new(cursor), 2, true).unwrap();
 

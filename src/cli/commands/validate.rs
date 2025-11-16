@@ -29,11 +29,7 @@ struct ValidationError {
 /// # Errors
 ///
 /// Returns an error if the file cannot be read
-pub fn execute(
-    file: Option<PathBuf>,
-    keep_going: bool,
-    detailed: bool,
-) -> Result<()> {
+pub fn execute(file: Option<PathBuf>, keep_going: bool, detailed: bool) -> Result<()> {
     let reader: Box<dyn BufRead> = match &file {
         Some(path) => {
             let f = File::open(path)?;
@@ -53,19 +49,40 @@ pub fn execute(
     let mut stdout = io::stdout();
 
     if errors.is_empty() {
-        writeln!(stdout, "{} {}", "✓".green().bold(), format!("{} is well-formed XML", file_name).green())?;
+        writeln!(
+            stdout,
+            "{} {}",
+            "✓".green().bold(),
+            format!("{} is well-formed XML", file_name).green()
+        )?;
         Ok(())
     } else {
-        writeln!(stdout, "{} {}", "✗".red().bold(), format!("{} has {} validation error(s)", file_name, errors.len()).red())?;
+        writeln!(
+            stdout,
+            "{} {}",
+            "✗".red().bold(),
+            format!("{} has {} validation error(s)", file_name, errors.len()).red()
+        )?;
         writeln!(stdout)?;
 
         for (i, error) in errors.iter().enumerate() {
             writeln!(stdout, "{} Error #{}", "→".red(), i + 1)?;
-            writeln!(stdout, "  {} Line {}, Position {}", "Location:".bold(), error.line, error.position)?;
+            writeln!(
+                stdout,
+                "  {} Line {}, Position {}",
+                "Location:".bold(),
+                error.line,
+                error.position
+            )?;
             writeln!(stdout, "  {} {}", "Message:".bold(), error.message)?;
 
             if detailed {
-                writeln!(stdout, "  {} {}", "Details:".bold(), get_error_details(&error.message))?;
+                writeln!(
+                    stdout,
+                    "  {} {}",
+                    "Details:".bold(),
+                    get_error_details(&error.message)
+                )?;
             }
 
             writeln!(stdout)?;
@@ -134,7 +151,10 @@ fn validate_xml(reader: Box<dyn BufRead>, keep_going: bool) -> Result<Vec<Valida
                     errors.push(ValidationError {
                         position: xml_reader.buffer_position(),
                         line: estimate_line(&xml_reader),
-                        message: format!("Unexpected closing tag '</{}>': no matching opening tag", name),
+                        message: format!(
+                            "Unexpected closing tag '</{}>': no matching opening tag",
+                            name
+                        ),
                     });
 
                     if !keep_going {
@@ -200,11 +220,13 @@ fn estimate_line<R: BufRead>(reader: &Reader<R>) -> usize {
 /// Get detailed error explanation
 fn get_error_details(message: &str) -> String {
     if message.contains("Mismatched closing tag") {
-        "Opening and closing tags must have the same name. Check for typos or missing tags.".to_string()
+        "Opening and closing tags must have the same name. Check for typos or missing tags."
+            .to_string()
     } else if message.contains("Unclosed element") {
         "Every opening tag must have a corresponding closing tag, or use self-closing syntax <tag/>.".to_string()
     } else if message.contains("Unexpected closing tag") {
-        "This closing tag has no matching opening tag. Check for extra tags or incorrect nesting.".to_string()
+        "This closing tag has no matching opening tag. Check for extra tags or incorrect nesting."
+            .to_string()
     } else if message.contains("Invalid attribute") {
         "Attribute syntax is incorrect. Attributes must be in the form name=\"value\".".to_string()
     } else {
@@ -228,7 +250,7 @@ mod tests {
 
     #[test]
     fn test_validate_mismatched_tags() {
-        let xml = r#"<root><child>text</wrong></root>"#;
+        let xml = "<root><child>text</wrong></root>";
         let cursor = Cursor::new(xml.as_bytes());
         let errors = validate_xml(Box::new(cursor), true).unwrap();
 
@@ -239,7 +261,7 @@ mod tests {
 
     #[test]
     fn test_validate_unclosed_tag() {
-        let xml = r#"<root><child>text</root>"#;
+        let xml = "<root><child>text</root>";
         let cursor = Cursor::new(xml.as_bytes());
         let errors = validate_xml(Box::new(cursor), true).unwrap();
 
@@ -248,7 +270,7 @@ mod tests {
 
     #[test]
     fn test_validate_unexpected_closing_tag() {
-        let xml = r#"<root></child></root>"#;
+        let xml = "<root></child></root>";
         let cursor = Cursor::new(xml.as_bytes());
         let errors = validate_xml(Box::new(cursor), true).unwrap();
 
@@ -259,7 +281,7 @@ mod tests {
 
     #[test]
     fn test_validate_keep_going() {
-        let xml = r#"<root><a></b><c></d></root>"#;
+        let xml = "<root><a></b><c></d></root>";
         let cursor = Cursor::new(xml.as_bytes());
         let errors = validate_xml(Box::new(cursor), true).unwrap();
 
@@ -269,7 +291,7 @@ mod tests {
 
     #[test]
     fn test_validate_stop_on_first_error() {
-        let xml = r#"<root><a></b><c></d></root>"#;
+        let xml = "<root><a></b><c></d></root>";
         let cursor = Cursor::new(xml.as_bytes());
         let errors = validate_xml(Box::new(cursor), false).unwrap();
 

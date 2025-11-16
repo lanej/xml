@@ -123,7 +123,9 @@ fn test_format_in_place_and_output_conflicts() {
         .arg(temp.path())
         .assert()
         .failure()
-        .stderr(predicate::str::contains("Cannot use both --in-place and --output"));
+        .stderr(predicate::str::contains(
+            "Cannot use both --in-place and --output",
+        ));
 }
 
 #[test]

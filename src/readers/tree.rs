@@ -9,8 +9,8 @@
 use roxmltree::Document;
 use std::io::Read;
 
-use crate::models::{DocumentReader, NodeReader, NodeType};
 use crate::models::types::XPathResult;
+use crate::models::{DocumentReader, NodeReader, NodeType};
 use crate::utils::{Result, XmlError};
 
 /// Tree-based XML reader using roxmltree
@@ -106,9 +106,10 @@ impl DocumentReader for TreeReader {
     fn evaluate_xpath(&self, xpath: &str) -> Result<XPathResult> {
         // XPath evaluation will be implemented in the xpath module
         // For now, return an error directing to use the xpath module
-        Err(XmlError::UnsupportedOperation(
-            format!("XPath evaluation should use the xpath module. Query: {}", xpath)
-        ))
+        Err(XmlError::UnsupportedOperation(format!(
+            "XPath evaluation should use the xpath module. Query: {}",
+            xpath
+        )))
     }
 
     fn root_element_name(&self) -> Option<String> {
@@ -200,7 +201,8 @@ impl<'a, 'input> NodeReader for TreeNode<'a, 'input> {
         // Simple serialization - could be enhanced
         if self.node.is_element() {
             let name = self.node.tag_name().name();
-            let attrs: String = self.node
+            let attrs: String = self
+                .node
                 .attributes()
                 .map(|a| format!(" {}=\"{}\"", a.name(), a.value()))
                 .collect();

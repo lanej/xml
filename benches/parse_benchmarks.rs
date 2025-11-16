@@ -6,7 +6,7 @@
 //! - Format/validate: <100ms
 //! - XPath query on 1MB: <200ms
 
-use criterion::{black_box, criterion_group, criterion_main, Criterion, BenchmarkId, Throughput};
+use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
 use std::io::Cursor;
 use xml::readers::quick::QuickXmlReader;
 
@@ -20,7 +20,12 @@ fn generate_xml(size_kb: usize) -> String {
     let num_elements = target_size / element_size;
 
     for i in 0..num_elements {
-        xml.push_str(&format!(r#"<item id="{}"><name>Item {}</name><value>{}</value></item>"#, i, i, i * 2));
+        xml.push_str(&format!(
+            r#"<item id="{}"><name>Item {}</name><value>{}</value></item>"#,
+            i,
+            i,
+            i * 2
+        ));
     }
 
     xml.push_str("</root>");
@@ -89,8 +94,8 @@ fn bench_format(c: &mut Criterion) {
             size_kb,
             |b, _| {
                 b.iter(|| {
-                    use quick_xml::{Reader, Writer};
                     use quick_xml::events::Event;
+                    use quick_xml::{Reader, Writer};
 
                     let cursor = Cursor::new(xml.as_bytes());
                     let mut reader = Reader::from_reader(cursor);
@@ -130,8 +135,8 @@ fn bench_validate(c: &mut Criterion) {
             size_kb,
             |b, _| {
                 b.iter(|| {
-                    use quick_xml::Reader;
                     use quick_xml::events::Event;
+                    use quick_xml::Reader;
 
                     let cursor = Cursor::new(xml.as_bytes());
                     let mut reader = Reader::from_reader(cursor);

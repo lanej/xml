@@ -4,7 +4,7 @@
 //! and ensure we meet the XPath performance target:
 //! - XPath query on 1MB: <200ms
 
-use criterion::{black_box, criterion_group, criterion_main, Criterion, BenchmarkId, Throughput};
+use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
 use xml::models::xpath::evaluate_xpath;
 use xml::readers::tree::TreeReader;
 
@@ -121,7 +121,8 @@ fn bench_xpath_complex(c: &mut Criterion) {
     c.benchmark_group("xpath_complex")
         .bench_function("multiple_predicates", |b| {
             b.iter(|| {
-                let result = evaluate_xpath(&reader, "//book[@category='fiction'][price > 20]//title");
+                let result =
+                    evaluate_xpath(&reader, "//book[@category='fiction'][price > 20]//title");
                 black_box(result)
             });
         });

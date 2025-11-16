@@ -12,8 +12,8 @@ use quick_xml::events::Event;
 use quick_xml::Reader;
 use std::io::BufRead;
 
-use crate::models::DocumentReader;
 use crate::models::types::XPathResult;
+use crate::models::DocumentReader;
 use crate::utils::{Result, XmlError};
 
 /// Streaming XML reader using quick-xml
@@ -180,6 +180,9 @@ mod tests {
 
         let result = reader.evaluate_xpath("//root");
         assert!(result.is_err());
-        assert!(matches!(result.unwrap_err(), XmlError::UnsupportedOperation(_)));
+        assert!(matches!(
+            result.unwrap_err(),
+            XmlError::UnsupportedOperation(_)
+        ));
     }
 }

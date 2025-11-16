@@ -117,7 +117,9 @@ fn test_query_xml_output() {
         .assert()
         .success()
         .stdout(predicate::str::contains("<?xml version"))
-        .stdout(predicate::str::contains("<result type=\"number\">4</result>"));
+        .stdout(predicate::str::contains(
+            "<result type=\"number\">4</result>",
+        ));
 }
 
 #[test]

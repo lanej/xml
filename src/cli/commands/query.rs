@@ -22,11 +22,7 @@ use std::path::PathBuf;
 /// # Errors
 ///
 /// Returns an error if the file cannot be read, XML is malformed, or XPath is invalid
-pub fn execute(
-    xpath: String,
-    file: Option<PathBuf>,
-    format: OutputFormat,
-) -> Result<()> {
+pub fn execute(xpath: String, file: Option<PathBuf>, format: OutputFormat) -> Result<()> {
     // Read XML
     let xml = if let Some(path) = file {
         let mut file = File::open(path)?;
@@ -107,7 +103,11 @@ fn output_json(result: &XPathResult, writer: &mut impl Write) -> Result<()> {
         }
         XPathResult::String(s) => {
             let escaped = s.replace('\\', "\\\\").replace('"', "\\\"");
-            writeln!(writer, "{{\"type\": \"string\", \"value\": \"{}\"}}", escaped)?;
+            writeln!(
+                writer,
+                "{{\"type\": \"string\", \"value\": \"{}\"}}",
+                escaped
+            )?;
         }
         XPathResult::Number(n) => {
             writeln!(writer, "{{\"type\": \"number\", \"value\": {}}}", n)?;
@@ -125,9 +125,15 @@ fn output_xml(result: &XPathResult, writer: &mut impl Write) -> Result<()> {
 
     match result {
         XPathResult::NodeSet(nodes) => {
-            writeln!(writer, "<result type=\"nodeset\" count=\"{}\">", nodes.len())?;
+            writeln!(
+                writer,
+                "<result type=\"nodeset\" count=\"{}\">",
+                nodes.len()
+            )?;
             for node in nodes {
-                writeln!(writer, "  <node>{}</node>",
+                writeln!(
+                    writer,
+                    "  <node>{}</node>",
                     node.replace('&', "&amp;")
                         .replace('<', "&lt;")
                         .replace('>', "&gt;")
@@ -137,10 +143,12 @@ fn output_xml(result: &XPathResult, writer: &mut impl Write) -> Result<()> {
             writeln!(writer, "</result>")?;
         }
         XPathResult::String(s) => {
-            writeln!(writer, "<result type=\"string\">{}</result>",
+            writeln!(
+                writer,
+                "<result type=\"string\">{}</result>",
                 s.replace('&', "&amp;")
-                 .replace('<', "&lt;")
-                 .replace('>', "&gt;")
+                    .replace('<', "&lt;")
+                    .replace('>', "&gt;")
             )?;
         }
         XPathResult::Number(n) => {
@@ -242,10 +250,7 @@ mod tests {
 
     #[test]
     fn test_output_csv_nodeset() {
-        let result = XPathResult::NodeSet(vec![
-            "value1".to_string(),
-            "value2".to_string(),
-        ]);
+        let result = XPathResult::NodeSet(vec!["value1".to_string(), "value2".to_string()]);
         let mut output = Vec::new();
         output_csv(&result, &mut output).unwrap();
         let text = String::from_utf8(output).unwrap();

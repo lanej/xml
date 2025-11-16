@@ -163,11 +163,7 @@ fn test_validate_malformed_xml() {
 
 #[test]
 fn test_validate_empty_input() {
-    xml_cmd()
-        .arg("validate")
-        .write_stdin("")
-        .assert()
-        .success(); // Empty is technically well-formed
+    xml_cmd().arg("validate").write_stdin("").assert().success(); // Empty is technically well-formed
 }
 
 #[test]

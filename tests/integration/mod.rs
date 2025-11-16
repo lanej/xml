@@ -57,18 +57,12 @@ mod smoke_tests {
     /// Smoke test: Verify the binary can be found and executed
     #[test]
     fn test_binary_exists() {
-        xml_cmd()
-            .arg("--version")
-            .assert()
-            .success();
+        xml_cmd().arg("--version").assert().success();
     }
 
     /// Smoke test: Verify help is available
     #[test]
     fn test_help_available() {
-        xml_cmd()
-            .arg("--help")
-            .assert()
-            .success();
+        xml_cmd().arg("--help").assert().success();
     }
 }

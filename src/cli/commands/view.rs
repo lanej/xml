@@ -56,11 +56,7 @@ fn should_use_color(option: &ColorOption) -> bool {
 }
 
 /// View XML without formatting
-fn view_raw(
-    reader: Box<dyn BufRead>,
-    use_color: bool,
-    line_numbers: bool,
-) -> Result<()> {
+fn view_raw(reader: Box<dyn BufRead>, use_color: bool, line_numbers: bool) -> Result<()> {
     let mut stdout = io::stdout();
     let mut line_num = 1;
 
@@ -84,11 +80,7 @@ fn view_raw(
 }
 
 /// View XML with pretty-printing
-fn view_pretty(
-    reader: Box<dyn BufRead>,
-    use_color: bool,
-    line_numbers: bool,
-) -> Result<()> {
+fn view_pretty(reader: Box<dyn BufRead>, use_color: bool, line_numbers: bool) -> Result<()> {
     let mut xml_reader = QuickXmlReader::new(reader);
     let mut buf = Vec::new();
     let mut stdout = io::stdout();
@@ -204,8 +196,14 @@ fn view_pretty(
             }
 
             Ok(Event::Decl(e)) => {
-                let version = e.version().ok().map(|v| String::from_utf8_lossy(&v).to_string());
-                let encoding = e.encoding().and_then(|r| r.ok()).map(|e| String::from_utf8_lossy(&e).to_string());
+                let version = e
+                    .version()
+                    .ok()
+                    .map(|v| String::from_utf8_lossy(&v).to_string());
+                let encoding = e
+                    .encoding()
+                    .and_then(|r| r.ok())
+                    .map(|e| String::from_utf8_lossy(&e).to_string());
 
                 if line_numbers {
                     write!(stdout, "{:6} | ", line_num)?;
@@ -276,7 +274,11 @@ fn view_pretty(
                 }
 
                 if use_color {
-                    writeln!(stdout, "{}", format!("<!DOCTYPE {}>", doctype).bright_black())?;
+                    writeln!(
+                        stdout,
+                        "{}",
+                        format!("<!DOCTYPE {}>", doctype).bright_black()
+                    )?;
                 } else {
                     writeln!(stdout, "<!DOCTYPE {}>", doctype)?;
                 }

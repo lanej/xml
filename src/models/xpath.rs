@@ -30,7 +30,7 @@ use crate::utils::{Result, XmlError};
 /// use xml::readers::tree::TreeReader;
 /// use xml::models::xpath::evaluate_xpath;
 ///
-/// let xml = r#"<root><item>1</item><item>2</item></root>"#;
+/// let xml = "<root><item>1</item><item>2</item></root>";
 /// let reader = TreeReader::from_string(xml.to_string())?;
 /// let result = evaluate_xpath(&reader, "//item")?;
 /// ```
@@ -151,7 +151,7 @@ mod tests {
 
     #[test]
     fn test_xpath_simple_element() {
-        let xml = r#"<root><item>test</item></root>"#;
+        let xml = "<root><item>test</item></root>";
         let reader = TreeReader::from_string(xml.to_string()).unwrap();
         let result = evaluate_xpath(&reader, "//item").unwrap();
 
@@ -167,7 +167,7 @@ mod tests {
 
     #[test]
     fn test_xpath_multiple_elements() {
-        let xml = r#"<root><item>1</item><item>2</item><item>3</item></root>"#;
+        let xml = "<root><item>1</item><item>2</item><item>3</item></root>";
         let reader = TreeReader::from_string(xml.to_string()).unwrap();
         let result = evaluate_xpath(&reader, "//item").unwrap();
 
@@ -181,7 +181,7 @@ mod tests {
 
     #[test]
     fn test_xpath_string_result() {
-        let xml = r#"<root><name>John</name></root>"#;
+        let xml = "<root><name>John</name></root>";
         let reader = TreeReader::from_string(xml.to_string()).unwrap();
         let result = evaluate_xpath(&reader, "string(//name)").unwrap();
 
@@ -195,7 +195,7 @@ mod tests {
 
     #[test]
     fn test_xpath_number_result() {
-        let xml = r#"<root><item>1</item><item>2</item></root>"#;
+        let xml = "<root><item>1</item><item>2</item></root>";
         let reader = TreeReader::from_string(xml.to_string()).unwrap();
         let result = evaluate_xpath(&reader, "count(//item)").unwrap();
 
@@ -209,7 +209,7 @@ mod tests {
 
     #[test]
     fn test_xpath_boolean_result() {
-        let xml = r#"<root><item>test</item></root>"#;
+        let xml = "<root><item>test</item></root>";
         let reader = TreeReader::from_string(xml.to_string()).unwrap();
         let result = evaluate_xpath(&reader, "boolean(//item)").unwrap();
 
@@ -239,7 +239,7 @@ mod tests {
 
     #[test]
     fn test_xpath_invalid_expression() {
-        let xml = r#"<root/>"#;
+        let xml = "<root/>";
         let reader = TreeReader::from_string(xml.to_string()).unwrap();
         let result = evaluate_xpath(&reader, "///invalid");
 
@@ -248,7 +248,7 @@ mod tests {
 
     #[test]
     fn test_xpath_empty_nodeset() {
-        let xml = r#"<root><item>test</item></root>"#;
+        let xml = "<root><item>test</item></root>";
         let reader = TreeReader::from_string(xml.to_string()).unwrap();
         let result = evaluate_xpath(&reader, "//nonexistent").unwrap();
 

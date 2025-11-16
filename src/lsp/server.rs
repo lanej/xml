@@ -100,7 +100,14 @@ impl LanguageServer for XmlLspServer {
 
     async fn did_save(&self, params: DidSaveTextDocumentParams) {
         use crate::lsp::handlers::text_sync;
-        text_sync::handle_did_save(&self.documents, &self.client, params).await;
+
+        // Get config (use default if not found)
+        let config = self.config.iter()
+            .next()
+            .map(|entry| entry.value().clone())
+            .unwrap_or_default();
+
+        text_sync::handle_did_save(&self.documents, &self.client, params, &config).await;
     }
 
     async fn did_close(&self, params: DidCloseTextDocumentParams) {

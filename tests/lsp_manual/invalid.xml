@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library>
+  <book id="1">
+    <title>Unclosed Title
+    <author>Missing closing tag</author>
+  </book>
+  <book id="2">
+    <title>Mismatched Tags</title>
+  </section>
+</library>

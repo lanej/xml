@@ -20,7 +20,7 @@ A modern, fast, and safe XML tool for viewing, querying, formatting, and validat
 
 ### LSP Mode (NEW in v0.2.0)
 - 🔴 **Real-time Validation** - Live well-formedness checking with diagnostics
-- 📝 **Auto-formatting** - Format on save with configurable indentation
+- 📝 **Auto-formatting** - Format on save (enabled by default) with configurable indentation
 - 🔍 **Document Symbols** - Outline view and navigation
 - 📚 **Hover Information** - Element and attribute details on hover
 - ✨ **Code Completion** - Auto-complete elements, attributes, and closing tags
@@ -245,7 +245,10 @@ vim.lsp.start({
   settings = {
     xml = {
       validation = { enabled = true },
-      format = { indentSize = 2 },
+      format = {
+        indentSize = 2,
+        formatOnSave = true,  -- Auto-format on save (enabled by default)
+      },
       completion = { enabled = true },
     }
   }
@@ -283,12 +286,15 @@ Create a minimal extension or use generic LSP client:
   "xml.format.enabled": true,
   "xml.format.indentSize": 2,
   "xml.format.useTabs": false,
+  "xml.format.formatOnSave": true,
   "xml.completion.enabled": true,
   "xml.completion.autoCloseTags": true,
   "xml.hover.enabled": true,
   "xml.trace.server": "off"
 }
 ```
+
+**Note**: Format-on-save is **enabled by default**. XML documents are automatically formatted when you save them. To disable this behavior, set `"xml.format.formatOnSave": false`.
 
 ## Development
 

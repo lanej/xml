@@ -9,8 +9,9 @@
 use tower_lsp::lsp_types::*;
 use tower_lsp::Client;
 
+use crate::lsp::config::LspConfig;
 use crate::lsp::document::DocumentManager;
-use crate::lsp::handlers::diagnostics;
+use crate::lsp::handlers::{diagnostics, formatting};
 
 /// Handle textDocument/didOpen notification.
 ///
@@ -62,13 +63,45 @@ pub async fn handle_did_change(
 
 /// Handle textDocument/didSave notification.
 ///
-/// Triggers revalidation of the document.
+/// Triggers revalidation of the document and optionally formats it.
 pub async fn handle_did_save(
     documents: &DocumentManager,
     client: &Client,
     params: DidSaveTextDocumentParams,
+    config: &LspConfig,
 ) {
     let uri = params.text_document.uri;
+
+    // Format on save if enabled
+    if config.format.enabled && config.format.format_on_save {
+        if let Some(doc) = documents.get(&uri) {
+            if let Some(edits) = formatting::format_document(&doc, config) {
+                let edit = WorkspaceEdit {
+                    changes: Some(vec![(uri.clone(), edits)].into_iter().collect()),
+                    document_changes: None,
+                    change_annotations: None,
+                };
+
+                // Apply the formatting edit
+                let apply_result = client.apply_edit(edit).await;
+                match apply_result {
+                    Ok(result) => {
+                        if result.applied {
+                            log::info!("Document formatted on save: {}", uri);
+                        } else {
+                            log::warn!("Failed to apply format on save: {}", uri);
+                        }
+                    }
+                    Err(e) => {
+                        log::error!("Error applying format on save: {}", e);
+                    }
+                }
+
+                // Update the document content after formatting
+                // Note: The editor will send us a didChange notification with the new content
+            }
+        }
+    }
 
     // Revalidate on save
     if let Some(doc) = documents.get(&uri) {

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root xmlns="http://example.com/default"
+      xmlns:custom="http://example.com/custom"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <section id="ns1">
+    <custom:title>Namespaced Title</custom:title>
+    <custom:content type="text">
+      This document uses XML namespaces.
+    </custom:content>
+  </section>
+  <section id="ns2">
+    <title>Default Namespace</title>
+    <description>This element is in the default namespace.</description>
+  </section>
+</root>

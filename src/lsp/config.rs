@@ -72,6 +72,9 @@ pub struct FormatConfig {
 
     /// Use tabs instead of spaces
     pub use_tabs: bool,
+
+    /// Automatically format documents on save
+    pub format_on_save: bool,
 }
 
 impl Default for FormatConfig {
@@ -80,6 +83,7 @@ impl Default for FormatConfig {
             enabled: true,
             indent_size: 2,
             use_tabs: false,
+            format_on_save: true,
         }
     }
 }

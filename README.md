@@ -271,11 +271,26 @@ Create a minimal extension or use generic LSP client:
 ### Features
 
 - **Validation**: Real-time well-formedness checking
-- **Formatting**: Document formatting with configurable indentation
+- **Formatting**: Document formatting with configurable indentation (optional format-on-save)
 - **Symbols**: Document outline and breadcrumb navigation
 - **Hover**: Element and attribute information
 - **Completion**: Auto-complete elements, attributes, closing tags
 - **Folding**: Code folding for multi-line elements
+
+### Testing
+
+To test the LSP server:
+
+```bash
+# Run automated integration tests
+./tests/lsp_integration_test.sh
+
+# Manual testing with Neovim
+nvim -u tests/lsp_manual/nvim_config.lua tests/lsp_manual/valid.xml
+
+# See comprehensive test guide
+cat tests/lsp_manual/TESTING_GUIDE.md
+```
 
 ### Configuration
 

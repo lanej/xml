@@ -61,6 +61,8 @@ impl LanguageServer for XmlLspServer {
                     TextDocumentSyncKind::FULL,
                 )),
                 document_formatting_provider: Some(OneOf::Left(true)),
+                document_symbol_provider: Some(OneOf::Left(true)),
+                folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
                 // More capabilities will be added in later tasks
                 ..Default::default()
             },
@@ -119,5 +121,39 @@ impl LanguageServer for XmlLspServer {
 
         // Format document
         Ok(formatting::format_document(&doc, &config))
+    }
+
+    async fn document_symbol(
+        &self,
+        params: DocumentSymbolParams,
+    ) -> Result<Option<DocumentSymbolResponse>> {
+        use crate::lsp::handlers::symbols;
+
+        let uri = params.text_document.uri;
+
+        // Get document
+        let doc = match self.documents.get(&uri) {
+            Some(d) => d,
+            None => return Ok(None),
+        };
+
+        // Get symbols
+        let symbols = symbols::get_document_symbols(&doc);
+        Ok(symbols.map(DocumentSymbolResponse::Nested))
+    }
+
+    async fn folding_range(&self, params: FoldingRangeParams) -> Result<Option<Vec<FoldingRange>>> {
+        use crate::lsp::handlers::symbols;
+
+        let uri = params.text_document.uri;
+
+        // Get document
+        let doc = match self.documents.get(&uri) {
+            Some(d) => d,
+            None => return Ok(None),
+        };
+
+        // Get folding ranges
+        Ok(symbols::get_folding_ranges(&doc))
     }
 }

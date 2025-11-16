@@ -10,10 +10,10 @@
 //! - `hover`: Hover information provider
 //! - `completion`: Auto-completion provider
 
+pub mod diagnostics;
+pub mod text_sync;
+
 // Handlers will be added in later tasks
-// pub mod lifecycle;
-// pub mod text_sync;
-// pub mod diagnostics;
 // pub mod formatting;
 // pub mod symbols;
 // pub mod folding;

@@ -79,4 +79,24 @@ impl LanguageServer for XmlLspServer {
     async fn shutdown(&self) -> Result<()> {
         Ok(())
     }
+
+    async fn did_open(&self, params: DidOpenTextDocumentParams) {
+        use crate::lsp::handlers::text_sync;
+        text_sync::handle_did_open(&self.documents, &self.client, params).await;
+    }
+
+    async fn did_change(&self, params: DidChangeTextDocumentParams) {
+        use crate::lsp::handlers::text_sync;
+        text_sync::handle_did_change(&self.documents, &self.client, params).await;
+    }
+
+    async fn did_save(&self, params: DidSaveTextDocumentParams) {
+        use crate::lsp::handlers::text_sync;
+        text_sync::handle_did_save(&self.documents, &self.client, params).await;
+    }
+
+    async fn did_close(&self, params: DidCloseTextDocumentParams) {
+        use crate::lsp::handlers::text_sync;
+        text_sync::handle_did_close(&self.documents, params).await;
+    }
 }

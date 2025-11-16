@@ -83,7 +83,7 @@ impl Default for FormatConfig {
             enabled: true,
             indent_size: 2,
             use_tabs: false,
-            format_on_save: true,
+            format_on_save: false,
         }
     }
 }

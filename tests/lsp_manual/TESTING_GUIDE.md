@@ -111,20 +111,28 @@ vim.lsp.set_log_level("DEBUG")
 - [ ] Elements on separate lines
 - [ ] Attributes preserved
 
-**Test 3b: Format on Save (Default Behavior)**
+**Test 3b: Format on Save (Optional Feature)**
 
 **Steps**:
-1. Open: `nvim tests/lsp_manual/unformatted.xml`
-2. Make a small change (add a comment or edit text)
-3. Save the file: `:w`
-4. Expected: File is automatically formatted on save
+1. Enable format-on-save by adding to your LSP config:
+   ```lua
+   settings = {
+     xml = {
+       format = { formatOnSave = true }
+     }
+   }
+   ```
+2. Open: `nvim tests/lsp_manual/unformatted.xml`
+3. Make a small change (add a comment or edit text)
+4. Save the file: `:w`
+5. Expected: File is automatically formatted on save
 
 **Success Criteria**:
-- [ ] File automatically formats when saved
-- [ ] No manual format command needed
+- [ ] File automatically formats when saved (if formatOnSave = true)
+- [ ] No manual format command needed when enabled
 - [ ] Formatting applied instantly on save
 
-**Note**: Format-on-save is **enabled by default**. To disable it, set `xml.format.formatOnSave: false` in the LSP configuration.
+**Note**: Format-on-save is **disabled by default**. Enable it by setting `xml.format.formatOnSave: true` in the LSP configuration.
 
 **Before**:
 ```xml

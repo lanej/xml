@@ -55,7 +55,7 @@ vim.api.nvim_create_autocmd("FileType", {
           validation = { enabled = true },
           format = {
             indentSize = 2,
-            formatOnSave = true,  -- Auto-format on save (enabled by default)
+            formatOnSave = false,  -- Set to true to enable auto-format on save
           },
           completion = { enabled = true },
         }

@@ -1,0 +1,113 @@
+[package]
+name = "xml"
+version = "0.1.0"
+edition = "2021"
+authors = ["XML Team"]
+description = "A comprehensive command-line utility, LSP server, and MCP server for working with XML files"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/yourusername/xml"
+keywords = ["xml", "xpath", "xslt", "lsp", "mcp"]
+categories = ["command-line-utilities", "development-tools", "parser-implementations"]
+
+[[bin]]
+name = "xml"
+path = "src/main.rs"
+
+[dependencies]
+# CLI framework
+clap = { version = "4.5", features = ["derive", "cargo", "wrap_help"] }
+clap_complete = "4.5"
+
+# XML parsing - dual library approach
+quick-xml = { version = "0.36", features = ["serialize", "encoding"] }
+roxmltree = "0.21"
+xmltree = "0.10"
+sxd-document = "0.3"
+sxd-xpath = "0.4"
+
+# LSP server
+tower-lsp = "0.20"
+lsp-types = "0.97"
+
+# Async runtime
+tokio = { version = "1.40", features = ["full"] }
+tokio-util = { version = "0.7", features = ["codec"] }
+
+# Serialization for MCP
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+
+# Error handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Utilities
+regex = "1.10"
+chrono = "0.4"
+encoding_rs = "0.8"
+atty = "0.2"
+
+# Table formatting
+tabled = { version = "0.16", features = ["ansi"] }
+colored = "2.1"
+
+# CSV conversion
+csv = "1.3"
+
+# XSD/Schema validation
+# Note: May need to add custom implementation or bindings
+
+# Logging
+log = "0.4"
+env_logger = "0.11"
+
+# Path handling
+globset = "0.4"
+walkdir = "2.5"
+
+[dev-dependencies]
+tempfile = "3.10"
+assert_cmd = "2.0"
+predicates = "3.1"
+criterion = "0.5"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.dev]
+opt-level = 0
+
+[profile.test]
+opt-level = 1
+
+# Lint configuration
+[lints.clippy]
+all = "warn"
+pedantic = "warn"
+nursery = "warn"
+cargo = "warn"
+
+# Allows
+too_many_lines = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+struct_excessive_bools = "allow"
+
+# Denies
+unsafe_code = "forbid"
+unwrap_used = "warn"
+expect_used = "warn"
+
+# Benchmarks
+[[bench]]
+name = "parse_benchmarks"
+harness = false
+
+[[bench]]
+name = "xpath_benchmarks"
+harness = false

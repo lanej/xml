@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library>
+  <book id="1" category="fiction">
+    <title lang="en">The Great Gatsby</title>
+    <author>F. Scott Fitzgerald</author>
+    <year>1925</year>
+    <price>12.99</price>
+  </book>
+  <book id="2" category="fiction">
+    <title lang="en">To Kill a Mockingbird</title>
+    <author>Harper Lee</author>
+    <year>1960</year>
+    <price>14.99</price>
+  </book>
+  <book id="3" category="science">
+    <title lang="en">A Brief History of Time</title>
+    <author>Stephen Hawking</author>
+    <year>1988</year>
+    <price>18.99</price>
+  </book>
+  <book id="4" category="programming">
+    <title lang="en">The Rust Programming Language</title>
+    <author>Steve Klabnik</author>
+    <author>Carol Nichols</author>
+    <year>2018</year>
+    <price>39.99</price>
+  </book>
+</library>

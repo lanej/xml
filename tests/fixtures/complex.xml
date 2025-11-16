@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bookstore>
+  <book id="1" category="fiction">
+    <title lang="en">Harry Potter</title>
+    <author>J.K. Rowling</author>
+    <year>2005</year>
+    <price currency="USD">29.99</price>
+  </book>
+  <book id="2" category="web">
+    <title lang="en">Learning XML</title>
+    <author>Erik T. Ray</author>
+    <year>2003</year>
+    <price currency="USD">39.95</price>
+  </book>
+  <book id="3" category="programming">
+    <title lang="en">Rust Programming</title>
+    <author>Steve Klabnik</author>
+    <author>Carol Nichols</author>
+    <year>2023</year>
+    <price currency="USD">44.99</price>
+  </book>
+</bookstore>

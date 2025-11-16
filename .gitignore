@@ -1,0 +1,28 @@
+# Rust
+/target
+/Cargo.lock
+*.rs.bk
+*.rlib
+*.prof*
+debug/
+release/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and temp files
+*.log
+*.tmp
+.env*
+
+# Specify framework working files (keep templates, memory, and commands)
+# Uncomment if you want to exclude work-in-progress specs/plans/tasks:
+# .specify/work/

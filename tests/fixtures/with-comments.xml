@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!-- This is a comment -->
+<root>
+  <!-- Another comment -->
+  <child>Text</child>
+  <!-- Multi-line
+       comment -->
+</root>

@@ -1,0 +1,9 @@
+//! Command implementations
+//!
+//! Each command is implemented in its own module.
+
+pub mod completions;
+pub mod format;
+pub mod query;
+pub mod validate;
+pub mod view;

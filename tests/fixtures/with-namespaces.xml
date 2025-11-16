@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root xmlns="http://example.com/default" xmlns:custom="http://example.com/custom">
+  <child>Default namespace</child>
+  <custom:element>Custom namespace</custom:element>
+</root>

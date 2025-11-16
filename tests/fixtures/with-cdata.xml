@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<root>
+  <script><![CDATA[
+    function greet() {
+      alert("Hello <world> & friends");
+    }
+  ]]></script>
+</root>

@@ -56,5 +56,11 @@ async fn run() -> Result<()> {
                 .await
                 .map_err(|e| xml::utils::XmlError::custom(e.to_string()))
         }
+
+        Commands::Mcp { stdio: _ } => {
+            // MCP server runs asynchronously
+            xml::cli::commands::mcp::run_mcp()
+                .await
+        }
     }
 }

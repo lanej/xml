@@ -1,6 +1,6 @@
 # xml - Modern XML Command-Line Utility
 
-A modern, fast, and safe XML tool for viewing, querying, formatting, and validating XML documents.
+A modern, fast, and safe XML tool for viewing, querying, formatting, and validating XML documents. Includes CLI, LSP server for IDE integration, and MCP server for AI assistants.
 
 [![Rust](https://img.shields.io/badge/rust-1.70%2B-orange.svg)](https://www.rust-lang.org/)
 [![Tests](https://img.shields.io/badge/tests-99%20passing-brightgreen.svg)](tests/)
@@ -9,6 +9,7 @@ A modern, fast, and safe XML tool for viewing, querying, formatting, and validat
 **Status:**
 - ✅ v0.1.0 Core CLI MVP - COMPLETE (27/27 tasks, 99/99 tests passing)
 - ✅ v0.2.0 LSP Server - COMPLETE (54/54 unit tests passing, integration tests passing)
+- ✅ v0.2.0 MCP Server - COMPLETE (4 tools, 1 prompt, integration tests passing)
 
 ## Features
 
@@ -25,6 +26,13 @@ A modern, fast, and safe XML tool for viewing, querying, formatting, and validat
 - 📚 **Hover Information** - Element and attribute details on hover
 - ✨ **Code Completion** - Auto-complete elements, attributes, and closing tags
 - 📁 **Folding Ranges** - Code folding support
+
+### MCP Mode (NEW in v0.2.0)
+- 🔎 **XPath Queries** - Execute XPath 1.0 queries with multiple output formats
+- ✅ **Validation** - Check XML well-formedness with detailed error messages
+- ✨ **Formatting** - Pretty-print XML with configurable indentation
+- 📊 **Structure Analysis** - Get hierarchical JSON representation of XML documents
+- 📚 **AI Guidance** - Built-in prompt for systematic XML analysis
 
 ### Quality
 - 🚀 **Fast** - Streaming parser for constant memory usage
@@ -310,6 +318,153 @@ cat tests/lsp_manual/TESTING_GUIDE.md
 ```
 
 **Note**: Format-on-save is **disabled by default**. To enable automatic formatting when you save XML documents, set `"xml.format.formatOnSave": true`.
+
+## MCP Server (Model Context Protocol)
+
+The XML MCP server provides XML manipulation tools for AI assistants like Claude.
+
+### Starting the MCP Server
+
+```bash
+# Start MCP server (stdio transport)
+xml mcp --stdio
+```
+
+### Claude Desktop Configuration
+
+Add to your Claude Desktop config file (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
+
+```json
+{
+  "mcpServers": {
+    "xml": {
+      "command": "xml",
+      "args": ["mcp", "--stdio"]
+    }
+  }
+}
+```
+
+### Available Tools
+
+#### `xml_query`
+Execute XPath queries on XML documents with multiple output formats.
+
+**Parameters:**
+- `xml_source` (string, required): XML document to query
+- `xpath` (string, required): XPath 1.0 expression
+- `format` (string, optional): Output format - `text`, `json`, `xml`, or `csv` (default: `text`)
+
+**Example:**
+```json
+{
+  "name": "xml_query",
+  "arguments": {
+    "xml_source": "<books><book><title>XML Guide</title></book></books>",
+    "xpath": "//title",
+    "format": "json"
+  }
+}
+```
+
+#### `xml_validate`
+Validate XML well-formedness.
+
+**Parameters:**
+- `xml_source` (string, required): XML document to validate
+
+**Returns:**
+```json
+{
+  "valid": true,
+  "message": "XML is well-formed"
+}
+```
+
+Or on error:
+```json
+{
+  "valid": false,
+  "error": "Error message",
+  "message": "XML is not well-formed"
+}
+```
+
+#### `xml_format`
+Pretty-print XML with configurable indentation.
+
+**Parameters:**
+- `xml_source` (string, required): XML document to format
+- `indent_size` (number, optional): Indentation width in spaces (default: 2)
+- `use_tabs` (boolean, optional): Use tabs instead of spaces (default: false)
+
+**Example:**
+```json
+{
+  "name": "xml_format",
+  "arguments": {
+    "xml_source": "<root><child>text</child></root>",
+    "indent_size": 2
+  }
+}
+```
+
+#### `xml_get_structure`
+Get hierarchical structure of XML document as JSON.
+
+**Parameters:**
+- `xml_source` (string, required): XML document to analyze
+
+**Returns:**
+```json
+{
+  "root": {
+    "type": "element",
+    "name": "root",
+    "attributes": {"id": "1"},
+    "children": [
+      {
+        "type": "element",
+        "name": "child",
+        "children": [
+          {"type": "text", "content": "text"}
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Available Prompts
+
+#### `xml_analysis`
+Provides guidance for systematically analyzing XML documents using the available tools.
+
+The prompt explains:
+- How to validate XML
+- How to understand document structure
+- How to extract specific data with XPath
+- Common XPath patterns and examples
+
+### Testing
+
+To test the MCP server:
+
+```bash
+# Run automated integration tests
+./tests/mcp_test.sh
+```
+
+### Feature Parity
+
+The MCP server maintains feature parity with the CLI according to Constitution Principle 4:
+
+| Feature | CLI Command | MCP Tool |
+|---------|-------------|----------|
+| XPath Query | `xml query` | `xml_query` |
+| Validate | `xml validate` | `xml_validate` |
+| Format | `xml format` | `xml_format` |
+| Structure | N/A (LSP symbols) | `xml_get_structure` |
 
 ## Development
 

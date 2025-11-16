@@ -5,6 +5,7 @@
 pub mod completions;
 pub mod format;
 pub mod lsp;
+pub mod mcp;
 pub mod query;
 pub mod validate;
 pub mod view;

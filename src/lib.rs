@@ -5,7 +5,7 @@
 //! - XPath 1.0 query evaluation
 //! - XML formatting and validation
 //! - LSP (Language Server Protocol) server for IDE integration
-//! - Future: MCP server implementation
+//! - MCP (Model Context Protocol) server for AI assistant integration
 //!
 //! # Architecture
 //!
@@ -20,6 +20,7 @@
 
 pub mod cli;
 pub mod lsp;
+pub mod mcp;
 pub mod models;
 pub mod readers;
 pub mod utils;

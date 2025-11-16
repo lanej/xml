@@ -111,6 +111,13 @@ pub enum Commands {
         #[arg(long, default_value = "true")]
         stdio: bool,
     },
+
+    /// Start MCP (Model Context Protocol) server
+    Mcp {
+        /// Use stdio transport (default and only option currently)
+        #[arg(long, default_value = "true")]
+        stdio: bool,
+    },
 }
 
 #[derive(Debug, Clone, clap::ValueEnum)]

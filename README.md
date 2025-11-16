@@ -8,7 +8,7 @@ A modern, fast, and safe XML tool for viewing, querying, formatting, and validat
 
 **Status:**
 - ✅ v0.1.0 Core CLI MVP - COMPLETE (27/27 tasks, 99/99 tests passing)
-- ✅ v0.2.0 LSP Server - COMPLETE (43/54 tasks, 54/54 unit tests passing)
+- ✅ v0.2.0 LSP Server - COMPLETE (54/54 unit tests passing, integration tests passing)
 
 ## Features
 

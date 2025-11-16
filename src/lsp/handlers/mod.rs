@@ -11,10 +11,10 @@
 //! - `completion`: Auto-completion provider
 
 pub mod diagnostics;
+pub mod formatting;
 pub mod text_sync;
 
 // Handlers will be added in later tasks
-// pub mod formatting;
 // pub mod symbols;
 // pub mod folding;
 // pub mod hover;

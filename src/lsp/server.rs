@@ -60,6 +60,7 @@ impl LanguageServer for XmlLspServer {
                 text_document_sync: Some(TextDocumentSyncCapability::Kind(
                     TextDocumentSyncKind::FULL,
                 )),
+                document_formatting_provider: Some(OneOf::Left(true)),
                 // More capabilities will be added in later tasks
                 ..Default::default()
             },
@@ -98,5 +99,25 @@ impl LanguageServer for XmlLspServer {
     async fn did_close(&self, params: DidCloseTextDocumentParams) {
         use crate::lsp::handlers::text_sync;
         text_sync::handle_did_close(&self.documents, params).await;
+    }
+
+    async fn formatting(&self, params: DocumentFormattingParams) -> Result<Option<Vec<TextEdit>>> {
+        use crate::lsp::handlers::formatting;
+
+        let uri = params.text_document.uri;
+
+        // Get document
+        let doc = match self.documents.get(&uri) {
+            Some(d) => d,
+            None => return Ok(None),
+        };
+
+        // Get config (use default if not found)
+        let config = self.config.get(&uri.to_string())
+            .map(|c| c.clone())
+            .unwrap_or_default();
+
+        // Format document
+        Ok(formatting::format_document(&doc, &config))
     }
 }

@@ -1,0 +1,82 @@
+//! Main LSP server implementation using tower-lsp.
+
+use dashmap::DashMap;
+use tower_lsp::jsonrpc::Result;
+use tower_lsp::lsp_types::*;
+use tower_lsp::{Client, LanguageServer};
+
+use crate::lsp::config::LspConfig;
+use crate::lsp::document::DocumentManager;
+
+/// XML LSP server implementation.
+///
+/// This server provides LSP features for XML editing including:
+/// - Real-time validation
+/// - Document formatting
+/// - Code completion
+/// - Hover information
+/// - Document symbols
+/// - Folding ranges
+#[derive(Debug)]
+pub struct XmlLspServer {
+    /// LSP client for communicating with the editor
+    client: Client,
+
+    /// Document manager for tracking open files
+    documents: DocumentManager,
+
+    /// Server configuration
+    config: DashMap<String, LspConfig>,
+}
+
+impl XmlLspServer {
+    /// Create a new XML LSP server.
+    pub fn new(client: Client) -> Self {
+        Self {
+            client,
+            documents: DocumentManager::new(),
+            config: DashMap::new(),
+        }
+    }
+}
+
+#[tower_lsp::async_trait]
+impl LanguageServer for XmlLspServer {
+    async fn initialize(&self, params: InitializeParams) -> Result<InitializeResult> {
+        // Store workspace configuration if provided
+        let workspace_uri = if let Some(folders) = params.workspace_folders {
+            folders.first().map(|f| f.uri.to_string())
+        } else {
+            params.root_uri.map(|uri| uri.to_string())
+        };
+
+        if let Some(uri) = workspace_uri {
+            let config = LspConfig::default();
+            self.config.insert(uri, config);
+        }
+
+        Ok(InitializeResult {
+            capabilities: ServerCapabilities {
+                text_document_sync: Some(TextDocumentSyncCapability::Kind(
+                    TextDocumentSyncKind::FULL,
+                )),
+                // More capabilities will be added in later tasks
+                ..Default::default()
+            },
+            server_info: Some(ServerInfo {
+                name: "xml-lsp".to_string(),
+                version: Some(env!("CARGO_PKG_VERSION").to_string()),
+            }),
+        })
+    }
+
+    async fn initialized(&self, _params: InitializedParams) {
+        self.client
+            .log_message(MessageType::INFO, "XML LSP server initialized")
+            .await;
+    }
+
+    async fn shutdown(&self) -> Result<()> {
+        Ok(())
+    }
+}

@@ -4,7 +4,8 @@
 //! - XML parsing with multiple backends (quick-xml for streaming, roxmltree for XPath)
 //! - XPath 1.0 query evaluation
 //! - XML formatting and validation
-//! - Future: LSP and MCP server implementations
+//! - LSP (Language Server Protocol) server for IDE integration
+//! - Future: MCP server implementation
 //!
 //! # Architecture
 //!
@@ -18,6 +19,7 @@
 #![forbid(unsafe_code)]
 
 pub mod cli;
+pub mod lsp;
 pub mod models;
 pub mod readers;
 pub mod utils;

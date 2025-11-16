@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <section id="intro">
+    <title>Introduction</title>
+    <content>This is valid XML</content>
+  </section>
+  <section id="body">
+    <title>Body</title>
+    <content>More content here</content>
+  </section>
+</root>

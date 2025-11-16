@@ -104,6 +104,13 @@ pub enum Commands {
         #[arg(value_enum)]
         shell: clap_complete::Shell,
     },
+
+    /// Start LSP (Language Server Protocol) server
+    Lsp {
+        /// Use stdio transport (default and only option currently)
+        #[arg(long, default_value = "true")]
+        stdio: bool,
+    },
 }
 
 #[derive(Debug, Clone, clap::ValueEnum)]

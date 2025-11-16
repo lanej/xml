@@ -28,6 +28,8 @@ sxd-xpath = "0.4"
 # LSP server
 tower-lsp = "0.20"
 lsp-types = "0.97"
+async-trait = "0.1"
+dashmap = "5.5"
 
 # Async runtime
 tokio = { version = "1.40", features = ["full"] }

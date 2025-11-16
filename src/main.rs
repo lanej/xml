@@ -9,17 +9,15 @@ use clap::Parser;
 use xml::cli::{Cli, Commands};
 use xml::Result;
 
-fn main() {
-    if let Err(e) = run() {
+#[tokio::main]
+async fn main() {
+    if let Err(e) = run().await {
         eprintln!("Error: {}", e);
         std::process::exit(1);
     }
 }
 
-fn run() -> Result<()> {
-    // Initialize logger
-    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn")).init();
-
+async fn run() -> Result<()> {
     let cli = Cli::parse();
 
     match cli.command {
@@ -51,5 +49,12 @@ fn run() -> Result<()> {
         } => xml::cli::commands::query::execute(xpath, file, format),
 
         Commands::Completions { shell } => xml::cli::commands::completions::execute(shell),
+
+        Commands::Lsp { stdio: _ } => {
+            // LSP server runs asynchronously
+            xml::cli::commands::lsp::run_lsp_server()
+                .await
+                .map_err(|e| xml::utils::XmlError::custom(e.to_string()))
+        }
     }
 }

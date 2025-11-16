@@ -10,11 +10,9 @@
 //! - `hover`: Hover information provider
 //! - `completion`: Auto-completion provider
 
+pub mod completion;
 pub mod diagnostics;
 pub mod formatting;
 pub mod hover;
 pub mod symbols;
 pub mod text_sync;
-
-// Handlers will be added in later tasks
-// pub mod completion;

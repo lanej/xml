@@ -64,6 +64,10 @@ impl LanguageServer for XmlLspServer {
                 document_symbol_provider: Some(OneOf::Left(true)),
                 folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
                 hover_provider: Some(HoverProviderCapability::Simple(true)),
+                completion_provider: Some(CompletionOptions {
+                    trigger_characters: Some(vec!["<".to_string(), "/".to_string(), " ".to_string()]),
+                    ..Default::default()
+                }),
                 // More capabilities will be added in later tasks
                 ..Default::default()
             },
@@ -172,5 +176,22 @@ impl LanguageServer for XmlLspServer {
 
         // Get hover information
         Ok(hover::get_hover(&doc, position))
+    }
+
+    async fn completion(&self, params: CompletionParams) -> Result<Option<CompletionResponse>> {
+        use crate::lsp::handlers::completion;
+
+        let uri = params.text_document_position.text_document.uri;
+        let position = params.text_document_position.position;
+
+        // Get document
+        let doc = match self.documents.get(&uri) {
+            Some(d) => d,
+            None => return Ok(None),
+        };
+
+        // Get completions
+        let items = completion::get_completions(&doc, position);
+        Ok(items.map(CompletionResponse::Array))
     }
 }

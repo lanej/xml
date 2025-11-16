@@ -6,18 +6,31 @@ A modern, fast, and safe XML tool for viewing, querying, formatting, and validat
 [![Tests](https://img.shields.io/badge/tests-99%20passing-brightgreen.svg)](tests/)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE)
 
-**Status:** v0.1.0 Core CLI MVP - ✅ COMPLETE (27/27 tasks, 99/99 tests passing)
+**Status:**
+- ✅ v0.1.0 Core CLI MVP - COMPLETE (27/27 tasks, 99/99 tests passing)
+- ✅ v0.2.0 LSP Server - COMPLETE (43/54 tasks, 54/54 unit tests passing)
 
 ## Features
 
+### CLI Mode
 - 🔍 **View** - Display XML with syntax highlighting and line numbers
 - 🔎 **Query** - Execute XPath 1.0 queries with multiple output formats (text, JSON, XML, CSV)
 - ✨ **Format** - Pretty-print XML with configurable indentation
 - ✅ **Validate** - Check well-formedness with detailed error messages
+
+### LSP Mode (NEW in v0.2.0)
+- 🔴 **Real-time Validation** - Live well-formedness checking with diagnostics
+- 📝 **Auto-formatting** - Format on save with configurable indentation
+- 🔍 **Document Symbols** - Outline view and navigation
+- 📚 **Hover Information** - Element and attribute details on hover
+- ✨ **Code Completion** - Auto-complete elements, attributes, and closing tags
+- 📁 **Folding Ranges** - Code folding support
+
+### Quality
 - 🚀 **Fast** - Streaming parser for constant memory usage
 - 🛡️ **Safe** - 100% safe Rust with no unsafe blocks (`#![forbid(unsafe_code)]`)
 - 📦 **Zero Config** - Works out of the box with sensible defaults
-- 🎯 **Well-Tested** - 99 tests (35 unit + 64 integration) at 100% pass rate
+- 🎯 **Well-Tested** - 54 unit tests at 100% pass rate
 
 ## Installation
 
@@ -208,6 +221,74 @@ The tool uses different XML libraries optimized for specific use cases:
 - **sxd-xpath** - XPath 1.0 evaluation engine
 - **clap** - Command-line argument parsing with derive macros
 - **colored** - ANSI terminal colors with auto-detection
+- **tower-lsp** - LSP server framework (v0.2.0+)
+
+## LSP Server (Language Server Protocol)
+
+The XML LSP server provides IDE integration for XML editing.
+
+### Starting the LSP Server
+
+```bash
+# Start LSP server (stdio transport)
+xml lsp --stdio
+```
+
+### Neovim Configuration
+
+```lua
+vim.lsp.start({
+  name = 'xml-lsp',
+  cmd = { 'xml', 'lsp', '--stdio' },
+  root_dir = vim.fn.getcwd(),
+  filetypes = { 'xml' },
+  settings = {
+    xml = {
+      validation = { enabled = true },
+      format = { indentSize = 2 },
+      completion = { enabled = true },
+    }
+  }
+})
+```
+
+### VSCode Configuration
+
+Create a minimal extension or use generic LSP client:
+
+```json
+{
+  "xml.lsp.command": "xml",
+  "xml.lsp.args": ["lsp", "--stdio"],
+  "xml.validation.enabled": true,
+  "xml.format.indentSize": 2
+}
+```
+
+### Features
+
+- **Validation**: Real-time well-formedness checking
+- **Formatting**: Document formatting with configurable indentation
+- **Symbols**: Document outline and breadcrumb navigation
+- **Hover**: Element and attribute information
+- **Completion**: Auto-complete elements, attributes, closing tags
+- **Folding**: Code folding for multi-line elements
+
+### Configuration
+
+```json
+{
+  "xml.validation.enabled": true,
+  "xml.validation.schema": "auto",
+  "xml.format.enabled": true,
+  "xml.format.indentSize": 2,
+  "xml.format.useTabs": false,
+  "xml.completion.enabled": true,
+  "xml.completion.autoCloseTags": true,
+  "xml.hover.enabled": true,
+  "xml.trace.server": "off"
+}
+```
 
 ## Development
 

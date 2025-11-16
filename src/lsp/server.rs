@@ -194,4 +194,17 @@ impl LanguageServer for XmlLspServer {
         let items = completion::get_completions(&doc, position);
         Ok(items.map(CompletionResponse::Array))
     }
+
+    async fn did_change_configuration(&self, params: DidChangeConfigurationParams) {
+        log::info!("Configuration changed: {:?}", params);
+
+        // In a full implementation, we would:
+        // 1. Parse the new settings from params.settings
+        // 2. Update self.config for affected workspaces
+        // 3. Revalidate/reformat affected documents
+
+        self.client
+            .log_message(MessageType::INFO, "Configuration updated")
+            .await;
+    }
 }

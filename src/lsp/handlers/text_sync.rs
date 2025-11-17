@@ -115,10 +115,7 @@ pub async fn handle_did_save(
 /// Handle textDocument/didClose notification.
 ///
 /// Removes document from manager and cleans up resources.
-pub async fn handle_did_close(
-    documents: &DocumentManager,
-    params: DidCloseTextDocumentParams,
-) {
+pub async fn handle_did_close(documents: &DocumentManager, params: DidCloseTextDocumentParams) {
     let uri = params.text_document.uri;
     documents.remove(&uri);
     log::info!("Document closed: {}", uri);
@@ -131,9 +128,8 @@ mod tests {
 
     // Helper to create a mock client for tests
     async fn mock_client() -> Client {
-        let (service, _socket) = tower_lsp::LspService::new(|client| {
-            crate::lsp::server::XmlLspServer::new(client)
-        });
+        let (service, _socket) =
+            tower_lsp::LspService::new(|client| crate::lsp::server::XmlLspServer::new(client));
         // Extract client from service (for testing only)
         // In real tests, we'd use the actual LSP client
         // For now, we'll skip client-dependent tests

@@ -43,7 +43,8 @@ fn build_symbol(node: &roxmltree::Node, content: &str) -> Option<DocumentSymbol>
 
     // Build name with attributes (e.g., "section [id=intro]")
     let mut name = tag_name.to_string();
-    let attributes: Vec<String> = node.attributes()
+    let attributes: Vec<String> = node
+        .attributes()
         .map(|attr| format!("{}={}", attr.name(), attr.value()))
         .collect();
     if !attributes.is_empty() {
@@ -56,7 +57,8 @@ fn build_symbol(node: &roxmltree::Node, content: &str) -> Option<DocumentSymbol>
     let range = node_to_range(node, content);
 
     // Recursively build children
-    let children: Vec<DocumentSymbol> = node.children()
+    let children: Vec<DocumentSymbol> = node
+        .children()
         .filter_map(|child| build_symbol(&child, content))
         .collect();
 
@@ -68,7 +70,11 @@ fn build_symbol(node: &roxmltree::Node, content: &str) -> Option<DocumentSymbol>
         deprecated: None,
         range,
         selection_range: range, // Same as range for now
-        children: if children.is_empty() { None } else { Some(children) },
+        children: if children.is_empty() {
+            None
+        } else {
+            Some(children)
+        },
     })
 }
 
@@ -164,14 +170,15 @@ mod tests {
   <section id="intro">
     <title>Introduction</title>
   </section>
-</root>"#.to_string(),
+</root>"#
+                .to_string(),
             version: 1,
         };
 
         let symbols = get_document_symbols(&doc).unwrap();
         assert_eq!(symbols.len(), 1);
         assert_eq!(symbols[0].name, "root");
-        
+
         // Check children
         let children = symbols[0].children.as_ref().unwrap();
         assert_eq!(children.len(), 1);
@@ -185,7 +192,8 @@ mod tests {
             uri: "file:///test.xml".parse().unwrap(),
             content: r#"<root>
   <child>text</child>
-</root>"#.to_string(),
+</root>"#
+                .to_string(),
             version: 1,
         };
 
@@ -199,11 +207,17 @@ mod tests {
         let content = "hello\nworld";
         assert_eq!(
             byte_offset_to_position(content, 0),
-            Position { line: 0, character: 0 }
+            Position {
+                line: 0,
+                character: 0
+            }
         );
         assert_eq!(
             byte_offset_to_position(content, 6),
-            Position { line: 1, character: 0 }
+            Position {
+                line: 1,
+                character: 0
+            }
         );
     }
 }

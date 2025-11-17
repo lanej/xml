@@ -1,20 +1,22 @@
 //! Main LSP server implementation using tower-lsp.
 
 use dashmap::DashMap;
+use std::sync::Arc;
 use tower_lsp::jsonrpc::Result;
 use tower_lsp::lsp_types::*;
 use tower_lsp::{Client, LanguageServer};
 
 use crate::lsp::config::LspConfig;
 use crate::lsp::document::DocumentManager;
+use crate::schema::SchemaRegistry;
 
 /// XML LSP server implementation.
 ///
 /// This server provides LSP features for XML editing including:
 /// - Real-time validation
 /// - Document formatting
-/// - Code completion
-/// - Hover information
+/// - Code completion (schema-aware)
+/// - Hover information (schema-aware)
 /// - Document symbols
 /// - Folding ranges
 #[derive(Debug)]
@@ -27,6 +29,9 @@ pub struct XmlLspServer {
 
     /// Server configuration
     config: DashMap<String, LspConfig>,
+
+    /// Schema registry for XSD schema caching
+    schema_registry: Arc<SchemaRegistry>,
 }
 
 impl XmlLspServer {
@@ -36,7 +41,13 @@ impl XmlLspServer {
             client,
             documents: DocumentManager::new(),
             config: DashMap::new(),
+            schema_registry: Arc::new(SchemaRegistry::new()),
         }
+    }
+
+    /// Get a reference to the schema registry.
+    pub fn schema_registry(&self) -> &Arc<SchemaRegistry> {
+        &self.schema_registry
     }
 }
 
@@ -65,10 +76,20 @@ impl LanguageServer for XmlLspServer {
                 folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
                 hover_provider: Some(HoverProviderCapability::Simple(true)),
                 completion_provider: Some(CompletionOptions {
-                    trigger_characters: Some(vec!["<".to_string(), "/".to_string(), " ".to_string()]),
+                    trigger_characters: Some(vec![
+                        "<".to_string(),
+                        "/".to_string(),
+                        " ".to_string(),
+                    ]),
                     ..Default::default()
                 }),
-                // More capabilities will be added in later tasks
+                workspace: Some(WorkspaceServerCapabilities {
+                    workspace_folders: Some(WorkspaceFoldersServerCapabilities {
+                        supported: Some(true),
+                        change_notifications: Some(OneOf::Left(true)),
+                    }),
+                    file_operations: None,
+                }),
                 ..Default::default()
             },
             server_info: Some(ServerInfo {
@@ -82,6 +103,25 @@ impl LanguageServer for XmlLspServer {
         self.client
             .log_message(MessageType::INFO, "XML LSP server initialized")
             .await;
+
+        // Register file watchers for .xsd schema files
+        let registration = Registration {
+            id: "watch-xsd-files".to_string(),
+            method: "workspace/didChangeWatchedFiles".to_string(),
+            register_options: Some(
+                serde_json::to_value(DidChangeWatchedFilesRegistrationOptions {
+                    watchers: vec![FileSystemWatcher {
+                        glob_pattern: GlobPattern::String("**/*.xsd".to_string()),
+                        kind: Some(WatchKind::all()),
+                    }],
+                })
+                .unwrap(),
+            ),
+        };
+
+        if let Err(e) = self.client.register_capability(vec![registration]).await {
+            log::warn!("Failed to register file watchers: {}", e);
+        }
     }
 
     async fn shutdown(&self) -> Result<()> {
@@ -102,7 +142,9 @@ impl LanguageServer for XmlLspServer {
         use crate::lsp::handlers::text_sync;
 
         // Get config (use default if not found)
-        let config = self.config.iter()
+        let config = self
+            .config
+            .iter()
             .next()
             .map(|entry| entry.value().clone())
             .unwrap_or_default();
@@ -127,7 +169,9 @@ impl LanguageServer for XmlLspServer {
         };
 
         // Get config (use default if not found)
-        let config = self.config.get(&uri.to_string())
+        let config = self
+            .config
+            .get(&uri.to_string())
             .map(|c| c.clone())
             .unwrap_or_default();
 
@@ -181,8 +225,8 @@ impl LanguageServer for XmlLspServer {
             None => return Ok(None),
         };
 
-        // Get hover information
-        Ok(hover::get_hover(&doc, position))
+        // Get hover information (schema-aware)
+        Ok(hover::get_hover(&doc, position, &self.schema_registry))
     }
 
     async fn completion(&self, params: CompletionParams) -> Result<Option<CompletionResponse>> {
@@ -197,8 +241,8 @@ impl LanguageServer for XmlLspServer {
             None => return Ok(None),
         };
 
-        // Get completions
-        let items = completion::get_completions(&doc, position);
+        // Get completions (schema-aware)
+        let items = completion::get_completions(&doc, position, &self.schema_registry);
         Ok(items.map(CompletionResponse::Array))
     }
 
@@ -213,5 +257,35 @@ impl LanguageServer for XmlLspServer {
         self.client
             .log_message(MessageType::INFO, "Configuration updated")
             .await;
+    }
+
+    async fn did_change_watched_files(&self, params: DidChangeWatchedFilesParams) {
+        // Handle changes to .xsd schema files
+        for change in params.changes {
+            let path = std::path::PathBuf::from(change.uri.path());
+
+            // Check if this is an XSD file
+            if path.extension().and_then(|ext| ext.to_str()) == Some("xsd") {
+                match change.typ {
+                    FileChangeType::CHANGED | FileChangeType::DELETED => {
+                        // Invalidate the schema cache for this file
+                        self.schema_registry.invalidate(&path);
+
+                        log::info!("Schema file changed, cache invalidated: {:?}", path);
+
+                        self.client
+                            .log_message(
+                                MessageType::INFO,
+                                format!("Schema file updated: {}", path.display()),
+                            )
+                            .await;
+                    }
+                    FileChangeType::CREATED => {
+                        log::info!("New schema file detected: {:?}", path);
+                    }
+                    _ => {}
+                }
+            }
+        }
     }
 }

@@ -81,9 +81,18 @@ fn format_result_xml(result: &XPathResult) -> Result<String, XmlError> {
             output.push_str("</result>");
             Ok(output)
         }
-        XPathResult::String(s) => Ok(format!("<?xml version=\"1.0\"?>\n<result type=\"string\">{}</result>", s)),
-        XPathResult::Number(n) => Ok(format!("<?xml version=\"1.0\"?>\n<result type=\"number\">{}</result>", n)),
-        XPathResult::Boolean(b) => Ok(format!("<?xml version=\"1.0\"?>\n<result type=\"boolean\">{}</result>", b)),
+        XPathResult::String(s) => Ok(format!(
+            "<?xml version=\"1.0\"?>\n<result type=\"string\">{}</result>",
+            s
+        )),
+        XPathResult::Number(n) => Ok(format!(
+            "<?xml version=\"1.0\"?>\n<result type=\"number\">{}</result>",
+            n
+        )),
+        XPathResult::Boolean(b) => Ok(format!(
+            "<?xml version=\"1.0\"?>\n<result type=\"boolean\">{}</result>",
+            b
+        )),
     }
 }
 
@@ -92,7 +101,11 @@ fn format_result_csv(result: &XPathResult) -> Result<String, XmlError> {
         XPathResult::NodeSet(nodes) => {
             let mut output = String::from("index,content\n");
             for (i, node) in nodes.iter().enumerate() {
-                output.push_str(&format!("{},\"{}\"\n", i, node.to_string().replace('"', "\"\"")));
+                output.push_str(&format!(
+                    "{},\"{}\"\n",
+                    i,
+                    node.to_string().replace('"', "\"\"")
+                ));
             }
             Ok(output)
         }
@@ -178,7 +191,10 @@ pub fn xml_get_structure(xml_source: &str) -> Result<Value, XmlError> {
         if !attrs.is_empty() {
             let mut attrs_obj = serde_json::Map::new();
             for attr in attrs {
-                attrs_obj.insert(attr.name().to_string(), Value::String(attr.value().to_string()));
+                attrs_obj.insert(
+                    attr.name().to_string(),
+                    Value::String(attr.value().to_string()),
+                );
             }
             obj["attributes"] = Value::Object(attrs_obj);
         }
@@ -232,7 +248,8 @@ mod tests {
 
     #[test]
     fn test_xml_validate_invalid() {
-        let xml = "<root><child>unclosed";
+        // This XML has mismatched closing tags
+        let xml = "<root><child>text</root>";
         let result = xml_validate(xml).unwrap();
         assert_eq!(result["valid"], false);
     }

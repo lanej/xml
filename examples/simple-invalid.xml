@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <book>
+    <title>Missing ISBN attribute</title>
+    <author>Test Author</author>
+    <year>2024</year>
+  </book>
+  <book isbn="978-1234567890" extraattr="not allowed">
+    <title>Invalid attribute</title>
+    <author>Test Author</author>
+    <year>2024</year>
+  </book>
+  <book isbn="978-9876543210">
+    <title>Missing required element</title>
+    <!-- Missing author element -->
+    <year>2024</year>
+  </book>
+</catalog>

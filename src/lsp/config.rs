@@ -49,6 +49,13 @@ pub struct ValidationConfig {
 
     /// Schema validation type (auto, xsd, dtd, relaxng, none)
     pub schema: String,
+
+    /// Enable schema-aware features (completions, hover, validation)
+    pub schema_enabled: bool,
+
+    /// Additional schema locations (workspace-relative paths or URLs)
+    #[serde(default)]
+    pub schema_locations: Vec<String>,
 }
 
 impl Default for ValidationConfig {
@@ -56,6 +63,8 @@ impl Default for ValidationConfig {
         Self {
             enabled: true,
             schema: "auto".to_string(),
+            schema_enabled: true,
+            schema_locations: Vec::new(),
         }
     }
 }

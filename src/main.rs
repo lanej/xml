@@ -42,6 +42,12 @@ async fn run() -> Result<()> {
             detailed,
         } => xml::cli::commands::validate::execute(file, keep_going, detailed),
 
+        Commands::ValidateSchema {
+            file,
+            schema,
+            detailed,
+        } => xml::cli::commands::validate_schema::execute(file, schema, detailed),
+
         Commands::Query {
             xpath,
             file,
@@ -59,8 +65,7 @@ async fn run() -> Result<()> {
 
         Commands::Mcp { stdio: _ } => {
             // MCP server runs asynchronously
-            xml::cli::commands::mcp::run_mcp()
-                .await
+            xml::cli::commands::mcp::run_mcp().await
         }
     }
 }

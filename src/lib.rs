@@ -23,6 +23,7 @@ pub mod lsp;
 pub mod mcp;
 pub mod models;
 pub mod readers;
+pub mod schema;
 pub mod utils;
 
 // Re-export commonly used types

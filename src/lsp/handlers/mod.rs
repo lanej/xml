@@ -9,10 +9,12 @@
 //! - `folding`: Code folding ranges
 //! - `hover`: Hover information provider
 //! - `completion`: Auto-completion provider
+//! - `schema_discovery`: Schema discovery utilities
 
 pub mod completion;
 pub mod diagnostics;
 pub mod formatting;
 pub mod hover;
+pub mod schema_discovery;
 pub mod symbols;
 pub mod text_sync;

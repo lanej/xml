@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <book isbn="978-0-7475-3269-9">
+    <title>Harry Potter</title>
+    <author>J.K. Rowling</author>
+    <year>1997</year>
+  </book>
+  <book isbn="978-0-618-00222-1">
+    <title>Lord of the Rings</title>
+    <author>J.R.R. Tolkien</author>
+    <year>1954</year>
+  </book>
+</catalog>

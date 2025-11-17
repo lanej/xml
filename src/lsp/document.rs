@@ -1,8 +1,8 @@
 //! Document state management for LSP server.
 
 use dashmap::DashMap;
-use tower_lsp::lsp_types::Url;
 use std::sync::Arc;
+use tower_lsp::lsp_types::Url;
 
 /// Represents the state of an open XML document.
 #[derive(Debug, Clone)]

@@ -1,6 +1,6 @@
 [package]
 name = "xml"
-version = "0.1.0"
+version = "0.2.1"
 edition = "2021"
 authors = ["XML Team"]
 description = "A comprehensive command-line utility, LSP server, and MCP server for working with XML files"
@@ -115,4 +115,8 @@ harness = false
 
 [[bench]]
 name = "xpath_benchmarks"
+harness = false
+
+[[bench]]
+name = "schema_benchmarks"
 harness = false

@@ -20,7 +20,7 @@ pub fn validate_xml(document: &Document) -> Vec<Diagnostic> {
     loop {
         match reader.read_event_into(&mut buf) {
             Ok(quick_xml::events::Event::Eof) => break,
-            Ok(_) => {},
+            Ok(_) => {}
             Err(e) => {
                 // Convert quick-xml error to LSP diagnostic
                 let diagnostic = convert_error_to_diagnostic(&e, &document.content);
@@ -41,7 +41,10 @@ fn convert_error_to_diagnostic(error: &quick_xml::Error, _content: &str) -> Diag
 
     // For now, use a simple position - in a full implementation we'd parse the error
     // message to extract line/column information
-    let position = Position { line: 0, character: 0 };
+    let position = Position {
+        line: 0,
+        character: 0,
+    };
 
     Diagnostic {
         range: Range {
@@ -94,7 +97,10 @@ mod tests {
         };
 
         let diagnostics = validate_xml(&doc);
-        assert!(diagnostics.len() > 0, "Unclosed tag should produce diagnostic");
+        assert!(
+            diagnostics.len() > 0,
+            "Unclosed tag should produce diagnostic"
+        );
         assert_eq!(diagnostics[0].severity, Some(DiagnosticSeverity::ERROR));
     }
 
@@ -107,6 +113,9 @@ mod tests {
         };
 
         let diagnostics = validate_xml(&doc);
-        assert!(diagnostics.len() > 0, "Invalid syntax should produce diagnostic");
+        assert!(
+            diagnostics.len() > 0,
+            "Invalid syntax should produce diagnostic"
+        );
     }
 }

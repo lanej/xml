@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://example.com/books"
+           xmlns="http://example.com/books"
+           elementFormDefault="qualified">
+
+  <!-- Root element -->
+  <xs:element name="catalog">
+    <xs:annotation>
+      <xs:documentation>A catalog of books</xs:documentation>
+    </xs:annotation>
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="book" type="BookType" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Book complex type -->
+  <xs:complexType name="BookType">
+    <xs:annotation>
+      <xs:documentation>Represents a book with title, author, and metadata</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="title" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>The title of the book</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="author" type="xs:string" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>One or more authors of the book</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="year" type="xs:integer">
+        <xs:annotation>
+          <xs:documentation>Year of publication</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="price" type="xs:decimal" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Price of the book</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="category" type="CategoryType"/>
+    </xs:sequence>
+    <xs:attribute name="isbn" type="xs:string" use="required">
+      <xs:annotation>
+        <xs:documentation>ISBN number (required)</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="edition" type="xs:integer">
+      <xs:annotation>
+        <xs:documentation>Edition number (optional)</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+  </xs:complexType>
+
+  <!-- Category simple type with enumeration -->
+  <xs:simpleType name="CategoryType">
+    <xs:annotation>
+      <xs:documentation>Book category</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="fiction"/>
+      <xs:enumeration value="non-fiction"/>
+      <xs:enumeration value="technical"/>
+      <xs:enumeration value="biography"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+</xs:schema>

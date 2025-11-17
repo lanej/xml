@@ -305,7 +305,8 @@ fn execute_tool(name: &str, arguments: Option<Value>) -> CallToolResult {
 fn handle_prompts_list(request: JsonRpcRequest) -> JsonRpcResponse {
     let prompts = vec![Prompt {
         name: "xml_analysis".to_string(),
-        description: "Guide for analyzing XML documents and extracting useful information".to_string(),
+        description: "Guide for analyzing XML documents and extracting useful information"
+            .to_string(),
         arguments: Some(vec![
             PromptArgument {
                 name: "file_path".to_string(),
@@ -388,7 +389,8 @@ Common XPath patterns I can execute:
 - `count(//element)` - Count elements
 - `string(//element)` - Get text content
 
-What would you like me to analyze or extract from this XML document?"#.to_string(),
+What would you like me to analyze or extract from this XML document?"#
+                        .to_string(),
                 },
             }],
         };

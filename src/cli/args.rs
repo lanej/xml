@@ -84,6 +84,21 @@ pub enum Commands {
         detailed: bool,
     },
 
+    /// Validate XML against XSD schema
+    #[command(name = "validate-schema")]
+    ValidateSchema {
+        /// Path to XML file to validate
+        file: PathBuf,
+
+        /// Path to XSD schema file (auto-discover from xsi:schemaLocation if not provided)
+        #[arg(short, long)]
+        schema: Option<PathBuf>,
+
+        /// Show detailed validation output
+        #[arg(short, long)]
+        detailed: bool,
+    },
+
     /// Execute XPath queries (Phase 2)
     #[command(alias = "select")]
     Query {

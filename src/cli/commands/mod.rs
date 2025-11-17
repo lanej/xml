@@ -8,4 +8,5 @@ pub mod lsp;
 pub mod mcp;
 pub mod query;
 pub mod validate;
+pub mod validate_schema;
 pub mod view;

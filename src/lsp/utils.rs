@@ -100,24 +100,33 @@ mod tests {
     fn test_position_to_offset_simple() {
         let content = "hello\nworld";
         assert_eq!(
-            position_to_offset(content, Position {
-                line: 0,
-                character: 0
-            }),
+            position_to_offset(
+                content,
+                Position {
+                    line: 0,
+                    character: 0
+                }
+            ),
             Some(0)
         );
         assert_eq!(
-            position_to_offset(content, Position {
-                line: 1,
-                character: 0
-            }),
+            position_to_offset(
+                content,
+                Position {
+                    line: 1,
+                    character: 0
+                }
+            ),
             Some(6)
         );
         assert_eq!(
-            position_to_offset(content, Position {
-                line: 1,
-                character: 5
-            }),
+            position_to_offset(
+                content,
+                Position {
+                    line: 1,
+                    character: 5
+                }
+            ),
             Some(11)
         );
     }

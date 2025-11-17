@@ -24,11 +24,17 @@ pub fn format_document(document: &Document, config: &LspConfig) -> Option<Vec<Te
     };
 
     // Create a single TextEdit that replaces the entire document
-    let start = Position { line: 0, character: 0 };
-    
+    let start = Position {
+        line: 0,
+        character: 0,
+    };
+
     // Calculate end position
     let line_count = document.content.lines().count() as u32;
-    let last_line_len = document.content.lines().last()
+    let last_line_len = document
+        .content
+        .lines()
+        .last()
         .map(|l| l.len() as u32)
         .unwrap_or(0);
     let end = Position {
@@ -57,7 +63,8 @@ fn format_xml_string(content: &str, indent: usize, trim: bool) -> Result<String,
         match xml_reader.read_event_into(&mut buf) {
             Ok(Event::Eof) => break,
             Ok(event) => {
-                writer.write_event(event)
+                writer
+                    .write_event(event)
                     .map_err(|e| format!("Write error: {}", e))?;
             }
             Err(e) => {

@@ -1,7 +1,7 @@
 # XML CLI Tool - Roadmap
 
-**Current Version:** 0.1.0 (Released)
-**Next Version:** 0.2.0 (In Planning)
+**Current Version:** 0.2.0 (Released)
+**Next Version:** 0.2.1 (In Planning)
 **Constitution:** v1.1.0
 
 ---
@@ -48,50 +48,58 @@ All modes share core XML infrastructure and adhere to zero-unsafe-code principle
 - v0.1.0_RELEASE_NOTES.md
 - PROJECT_STATUS.md
 
----
+### v0.2.0 - LSP & MCP Servers ✅ (Released 2025-11-17)
 
-## Current Development
+**Status:** Production Ready
+**Completion:** 54 LSP tasks + 4 MCP tools + 1 MCP prompt, all tests passing
 
-### v0.2.0 - LSP Server 📋 (In Planning)
+**LSP Server Features:**
+- ✅ Real-time XML validation with diagnostics
+- ✅ Document formatting with configurable indentation
+- ✅ Document symbols and outline view
+- ✅ Folding ranges for code folding
+- ✅ Hover information for elements/attributes
+- ✅ Auto-completions (closing tags, elements, attributes)
+- ✅ Configuration system with runtime updates
+- ✅ Works in VSCode, Neovim, Emacs
 
-**Status:** Specification Complete, Planning Complete
-**Target:** 3-4 weeks from start
-**Focus:** Language Server Protocol for IDE integration
-
-**Features:**
-- Real-time XML validation with diagnostics
-- Document formatting (reuses v0.1.0 formatter)
-- Document symbols and outline view
-- Folding ranges for code folding
-- Hover information for elements/attributes
-- Basic completions (closing tags, elements, attributes)
-- Configuration system with runtime updates
+**MCP Server Features:**
+- ✅ JSON-RPC 2.0 protocol over stdio
+- ✅ `xml_query` - XPath queries with text/JSON/XML/CSV formats
+- ✅ `xml_validate` - Well-formedness validation
+- ✅ `xml_format` - Pretty-printing with configurable indentation
+- ✅ `xml_get_structure` - Hierarchical JSON representation
+- ✅ `xml_analysis` prompt - Systematic XML analysis guidance
+- ✅ Claude Desktop integration support
 
 **Architecture:**
-- Built on tower-lsp (LSP 3.17 compliant)
+- Built on tower-lsp (LSP 3.17 compliant) and MCP protocol (2024-11-05)
 - Async/await with tokio runtime
 - Reuses quick-xml and roxmltree from v0.1.0
-- Concurrent document management with DashMap
-- Debounced parsing (500ms) for performance
+- Concurrent document management with DashMap (LSP)
+- Shared core logic across CLI/LSP/MCP modes
+- Zero unsafe code across all modes
+
+**Constitution:**
+- Created CONSTITUTION.md documenting 7 development principles
+- Added Three-Mode Integration principle (CLI/LSP/MCP parity)
+- All features maintain consistency across modes
 
 **Testing:**
-- 35+ Neovim integration tests (plenary.nvim)
-- 20+ unit tests
-- 5 performance benchmarks
-- Manual testing in VSCode, Neovim, Emacs
+- 54 LSP unit tests + integration test suite
+- 9 MCP integration tests (all tools and prompts)
+- All tests passing at 100%
 
-**Performance Targets:**
-- Startup: <1 second
-- Validation: <500ms for 1MB files
-- Completions: <200ms response time
-- Hover: <200ms response time
-- Memory: <100MB for typical workspace
+**Performance:**
+- LSP: All targets met (<1s startup, <500ms validation)
+- MCP: Instant tool responses via stdio transport
 
 **Documentation:**
-- [Specification](specs/lsp-server-v0.2.0.md) - 1,020 lines
-- [Testing Strategy](specs/lsp-testing-strategy.md) - 640 lines
-- [Implementation Plan](specs/lsp-server-v0.2.0-plan.md)
-- [Task Breakdown](specs/lsp-server-v0.2.0-tasks.md) - 54 tasks
+- README.md updated with LSP and MCP sections
+- CONSTITUTION.md with development principles
+- LSP configuration for VSCode/Neovim/Emacs
+- MCP Claude Desktop configuration
+- Integration test scripts
 
 **Deferred to v0.2.1:**
 - Schema-aware completions (XSD/DTD/RelaxNG)
@@ -100,57 +108,57 @@ All modes share core XML infrastructure and adhere to zero-unsafe-code principle
 
 ---
 
-## Future Versions
+## Current Development
 
-### v0.2.1 - Schema Support (Planned)
+### v0.2.1 - Schema Support 📋 (In Planning)
 
-**Focus:** XSD schema integration for enhanced LSP features
-
-**Features:**
-- XSD schema parsing and validation
-- Schema-aware element completions
-- Schema-aware attribute completions
-- Enumeration value suggestions
-- Schema documentation in hover
-- Schema discovery (workspace, schemaLocation)
-- Schema cache management
-
-**Technical:**
-- Add xsd-parser or libxml2 bindings
-- Schema registry with caching
-- Workspace schema indexing
-
-**Benefits:**
-- More accurate completions
-- Schema-based validation
-- Better documentation on hover
-
-### v0.3.0 - MCP Server (Planned)
-
-**Focus:** Model Context Protocol for AI assistant integration
+**Status:** Planning
+**Target:** 2-3 weeks
+**Focus:** XSD schema integration for enhanced LSP and MCP features
 
 **Features:**
-- MCP server implementation
-- XML query tool (XPath)
-- XML validation tool
-- XML transformation tool (XSLT 1.0)
-- Format conversion tools (XML↔JSON, XML↔YAML, XML↔CSV)
-- Schema validation tool
-- Document generation tool
+- XSD schema parsing and in-memory representation
+- Schema-aware element completions (based on schema, not just document)
+- Schema-aware attribute completions with type information
+- Enumeration value suggestions from schema definitions
+- Schema documentation in hover tooltips
+- Schema discovery (workspace scanning, xsi:schemaLocation)
+- Schema cache management with invalidation
+- CLI command: `xml validate-schema` for XSD/DTD/RelaxNG validation
+
+**LSP Enhancements:**
+- Completions show allowed child elements from schema
+- Attribute completions show required vs optional
+- Hover shows schema documentation and type constraints
+- Validation errors include schema violations, not just well-formedness
+
+**MCP Enhancements:**
+- New tool: `xml_validate_schema` with schema path parameter
+- Enhanced `xml_get_structure` to include schema type information
+- Schema-aware query suggestions
 
 **Architecture:**
-- MCP protocol server (stdio transport)
-- Reuses XML infrastructure from v0.1.0 and v0.2.0
-- Tool-based interface for AI assistants
-- Shared configuration with CLI and LSP
+- Add XSD parser library (research: xsd-parser, libxml2-rs, or quick-xml-based)
+- Schema registry with file watching and cache invalidation
+- Workspace schema indexing on startup
+- Thread-safe schema access for LSP document lifecycle
 
-**Use Cases:**
-- AI-assisted XML editing
-- Automated XML transformations
-- Data extraction and conversion
-- Schema-based document generation
+**Testing:**
+- Unit tests for XSD parsing (20+ tests)
+- LSP integration tests with schema-aware completions (15+ tests)
+- MCP integration tests for schema validation (5+ tests)
+- Performance tests for large schemas (XSD >100KB)
 
-### v0.4.0 - Advanced LSP Features (Planned)
+**Performance Targets:**
+- Schema parse: <100ms for typical XSDs
+- Schema cache lookup: <1ms
+- Schema-aware completions: <200ms (same as basic completions)
+
+---
+
+## Future Versions
+
+### v0.3.0 - Advanced LSP Features (Planned)
 
 **Focus:** Enhanced navigation and refactoring
 
@@ -169,7 +177,7 @@ All modes share core XML infrastructure and adhere to zero-unsafe-code principle
 - Rename refactoring engine
 - Code action providers
 
-### v0.5.0 - XSLT & Transformations (Planned)
+### v0.4.0 - XSLT & Transformations (Planned)
 
 **Focus:** XSLT transformations and XML manipulation
 
@@ -194,7 +202,7 @@ All modes share core XML infrastructure and adhere to zero-unsafe-code principle
 - Backup creation before edits
 - Format conversion libraries
 
-### v0.6.0 - XPath 2.0+ (Planned)
+### v0.5.0 - XPath 2.0+ (Planned)
 
 **Focus:** Advanced XPath support
 
@@ -249,36 +257,39 @@ All modes share core XML infrastructure and adhere to zero-unsafe-code principle
 
 ## Feature Matrix
 
-| Feature | v0.1.0 | v0.2.0 | v0.3.0 | v0.4.0 | v0.5.0 | v1.0.0 |
-|---------|--------|--------|--------|--------|--------|--------|
+| Feature | v0.1.0 | v0.2.0 | v0.2.1 | v0.3.0 | v0.4.0 | v0.5.0 | v1.0.0 |
+|---------|--------|--------|--------|--------|--------|--------|--------|
 | **CLI Mode** |
-| XML viewing | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| XPath 1.0 query | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| XPath 2.0+ query | ❌ | ❌ | ❌ | ❌ | 🔜 | ✅ |
-| XML formatting | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Well-formedness validation | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Schema validation | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ |
-| XSLT transformations | ❌ | ❌ | ❌ | ❌ | 🔜 | ✅ |
-| Format conversions | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ |
-| XML editing | ❌ | ❌ | ❌ | ❌ | 🔜 | ✅ |
+| XML viewing | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| XPath 1.0 query | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| XPath 2.0+ query | ❌ | ❌ | ❌ | ❌ | ❌ | 🔜 | ✅ |
+| XML formatting | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Well-formedness validation | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Schema validation | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ | ✅ |
+| XSLT transformations | ❌ | ❌ | ❌ | ❌ | 🔜 | ✅ | ✅ |
+| Format conversions | ❌ | ❌ | ❌ | ❌ | 🔜 | ✅ | ✅ |
+| XML editing | ❌ | ❌ | ❌ | ❌ | 🔜 | ✅ | ✅ |
 | **LSP Mode** |
-| Server lifecycle | ❌ | 🔜 | ✅ | ✅ | ✅ | ✅ |
-| Real-time validation | ❌ | 🔜 | ✅ | ✅ | ✅ | ✅ |
-| Document formatting | ❌ | 🔜 | ✅ | ✅ | ✅ | ✅ |
-| Document symbols | ❌ | 🔜 | ✅ | ✅ | ✅ | ✅ |
-| Folding ranges | ❌ | 🔜 | ✅ | ✅ | ✅ | ✅ |
-| Hover information | ❌ | 🔜 | ✅ | ✅ | ✅ | ✅ |
-| Basic completions | ❌ | 🔜 | ✅ | ✅ | ✅ | ✅ |
-| Schema-aware completions | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ |
-| Go to definition | ❌ | ❌ | ❌ | 🔜 | ✅ | ✅ |
-| Find references | ❌ | ❌ | ❌ | 🔜 | ✅ | ✅ |
-| Rename support | ❌ | ❌ | ❌ | 🔜 | ✅ | ✅ |
+| Server lifecycle | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Real-time validation | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Document formatting | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Document symbols | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Folding ranges | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Hover information | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Basic completions | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Schema-aware completions | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ | ✅ |
+| Go to definition | ❌ | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ |
+| Find references | ❌ | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ |
+| Rename support | ❌ | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ |
 | **MCP Mode** |
-| Server implementation | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ |
-| Query tool | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ |
-| Validation tool | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ |
-| Transformation tool | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ |
-| Conversion tools | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ |
+| Server implementation | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Query tool | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Validation tool | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Format tool | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Structure tool | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Schema validation tool | ❌ | ❌ | 🔜 | ✅ | ✅ | ✅ | ✅ |
+| Transformation tool | ❌ | ❌ | ❌ | ❌ | 🔜 | ✅ | ✅ |
+| Conversion tools | ❌ | ❌ | ❌ | ❌ | 🔜 | ✅ | ✅ |
 
 Legend: ✅ Complete | 🔜 Planned for this version | ❌ Not in this version
 
@@ -303,14 +314,14 @@ All versions adhere to **Constitution v1.1.0**:
 | Version | Duration | Target Date |
 |---------|----------|-------------|
 | v0.1.0 | 2 weeks | ✅ 2025-11-16 |
-| v0.2.0 | 3-4 weeks | TBD (in planning) |
-| v0.2.1 | 2 weeks | TBD |
-| v0.3.0 | 4 weeks | TBD |
-| v0.4.0 | 3 weeks | TBD |
-| v0.5.0 | 4 weeks | TBD |
+| v0.2.0 | 1 day | ✅ 2025-11-17 |
+| v0.2.1 | 2-3 weeks | TBD (in planning) |
+| v0.3.0 | 3 weeks | TBD |
+| v0.4.0 | 4 weeks | TBD |
+| v0.5.0 | 3 weeks | TBD |
 | v1.0.0 | 4 weeks | TBD |
 
-**Total to v1.0.0:** ~20-24 weeks from start
+**Total to v1.0.0:** ~18-21 weeks from start (ahead of original estimate)
 
 ---
 
@@ -325,14 +336,14 @@ clap = "4.5"
 colored = "2.0"
 ```
 
-### v0.2.0 Additions
+### v0.2.0 Additions (Released)
 ```toml
-tower-lsp = "0.20"
-tokio = "1.35"
-serde = "1.0"
-serde_json = "1.0"
-async-trait = "0.1"
-dashmap = "5.5"
+tower-lsp = "0.20"      # LSP server framework
+tokio = "1.35"          # Async runtime
+serde = "1.0"           # Serialization
+serde_json = "1.0"      # JSON for MCP protocol
+async-trait = "0.1"     # Async traits
+dashmap = "5.5"         # Concurrent document storage
 ```
 
 ### v0.2.1 Additions
@@ -340,7 +351,7 @@ dashmap = "5.5"
 xsd-parser = "0.6"  # Or libxml2 bindings
 ```
 
-### v0.5.0 Additions
+### v0.4.0 Additions
 ```toml
 xrust = "0.x"       # XSLT 1.0 support
 xmltree = "0.x"     # Mutable DOM
@@ -357,12 +368,14 @@ xmltree = "0.x"     # Mutable DOM
 - Zero unsafe code
 - Production documentation
 
-### v0.2.0 Targets
-- 54/54 tasks complete
-- 55+ tests passing (35 integration + 20 unit)
-- All performance targets met
+### v0.2.0 Metrics ✅
+- 54 LSP tasks + 4 MCP tools + 1 MCP prompt complete
+- 54 LSP unit tests + 9 MCP integration tests passing
+- All performance targets met (LSP <1s startup, <500ms validation)
 - Works in 3 editors (VSCode, Neovim, Emacs)
+- Claude Desktop integration working
 - Zero crashes
+- CONSTITUTION.md created with 7 principles
 
 ### v1.0.0 Targets
 - >90% code coverage
@@ -402,6 +415,6 @@ xmltree = "0.x"     # Mutable DOM
 
 ---
 
-**Last Updated:** 2025-11-16
-**Current Focus:** v0.2.0 LSP Server planning
-**Next Milestone:** Begin v0.2.0 implementation
+**Last Updated:** 2025-11-17
+**Current Focus:** v0.2.1 Schema Support planning
+**Next Milestone:** Begin v0.2.1 implementation

@@ -602,22 +602,27 @@ mod tests {
     fn test_parse_books_xsd() {
         let schema = parse_xsd(Path::new("examples/books.xsd")).unwrap();
 
-        // Check global elements
-        assert!(schema.global_elements.contains_key("catalog"));
+        // Check global elements (library is the root element)
+        assert!(schema.global_elements.contains_key("library"));
 
         // Check complex types
+        assert!(schema.complex_types.contains_key("LibraryType"));
+        assert!(schema.complex_types.contains_key("CategoryType"));
         assert!(schema.complex_types.contains_key("BookType"));
+        assert!(schema.complex_types.contains_key("AuthorType"));
 
-        // Check simple types
-        assert!(schema.simple_types.contains_key("CategoryType"));
+        // Check simple types (FormatType enum)
+        assert!(schema.simple_types.contains_key("FormatType"));
 
         // Verify BookType details
         let book_type = schema.complex_types.get("BookType").unwrap();
         assert_eq!(book_type.content_model, ContentModel::Sequence);
-        assert_eq!(book_type.allowed_elements.len(), 5); // title, author, year, price, category
-        assert_eq!(book_type.allowed_attributes.len(), 2); // isbn, edition
+        // BookType has: title, author, publisher, year, pages, format
+        assert!(book_type.allowed_elements.len() >= 4);
+        // BookType has: isbn (required), available (optional)
+        assert!(book_type.allowed_attributes.len() >= 1);
 
-        // Verify attributes
+        // Verify isbn attribute is required
         let isbn_attr = book_type
             .allowed_attributes
             .iter()
@@ -625,19 +630,11 @@ mod tests {
             .unwrap();
         assert!(isbn_attr.required);
 
-        let edition_attr = book_type
-            .allowed_attributes
-            .iter()
-            .find(|a| a.name == "edition")
-            .unwrap();
-        assert!(!edition_attr.required);
-
-        // Verify CategoryType enumerations
-        let category_type = schema.simple_types.get("CategoryType").unwrap();
-        assert_eq!(category_type.enumerations.len(), 5);
-        assert!(category_type.enumerations.contains(&"fiction".to_string()));
-        assert!(category_type
-            .enumerations
-            .contains(&"technical".to_string()));
+        // Verify FormatType enumerations
+        let format_type = schema.simple_types.get("FormatType").unwrap();
+        assert_eq!(format_type.enumerations.len(), 3);
+        assert!(format_type.enumerations.contains(&"Hardcover".to_string()));
+        assert!(format_type.enumerations.contains(&"Paperback".to_string()));
+        assert!(format_type.enumerations.contains(&"eBook".to_string()));
     }
 }

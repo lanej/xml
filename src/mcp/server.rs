@@ -166,6 +166,24 @@ fn handle_tools_list(request: JsonRpcRequest) -> JsonRpcResponse {
                 "required": ["xml_source"]
             }),
         },
+        Tool {
+            name: "xml_validate_schema".to_string(),
+            description: "Validate XML document against an XSD schema. Returns validation status and detailed error information.".to_string(),
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "xml_source": {
+                        "type": "string",
+                        "description": "The XML document to validate"
+                    },
+                    "schema_path": {
+                        "type": "string",
+                        "description": "Path to the XSD schema file"
+                    }
+                },
+                "required": ["xml_source", "schema_path"]
+            }),
+        },
     ];
 
     JsonRpcResponse {
@@ -279,6 +297,25 @@ fn execute_tool(name: &str, arguments: Option<Value>) -> CallToolResult {
             let xml_source = args["xml_source"].as_str().unwrap_or("");
 
             match tools::xml_get_structure(xml_source) {
+                Ok(result) => CallToolResult {
+                    content: vec![ToolContent::Text {
+                        text: serde_json::to_string_pretty(&result).unwrap(),
+                    }],
+                    is_error: None,
+                },
+                Err(e) => CallToolResult {
+                    content: vec![ToolContent::Text {
+                        text: format!("Error: {}", e),
+                    }],
+                    is_error: Some(true),
+                },
+            }
+        }
+        "xml_validate_schema" => {
+            let xml_source = args["xml_source"].as_str().unwrap_or("");
+            let schema_path = args["schema_path"].as_str();
+
+            match tools::xml_validate_schema(xml_source, schema_path) {
                 Ok(result) => CallToolResult {
                     content: vec![ToolContent::Text {
                         text: serde_json::to_string_pretty(&result).unwrap(),

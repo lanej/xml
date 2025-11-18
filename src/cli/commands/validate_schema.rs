@@ -9,9 +9,18 @@ use crate::utils::{Result, XmlError};
 
 /// Execute the validate-schema command
 pub fn execute(file: PathBuf, schema: Option<PathBuf>, detailed: bool) -> Result<()> {
-    // Read XML file
-    let xml_content = fs::read_to_string(&file)
-        .map_err(|e| XmlError::custom(format!("Failed to read XML file: {}", e)))?;
+    // Read XML file (support stdin with "-")
+    let xml_content = if file.to_str() == Some("-") {
+        use std::io::{self, Read};
+        let mut buffer = String::new();
+        io::stdin()
+            .read_to_string(&mut buffer)
+            .map_err(|e| XmlError::custom(format!("Failed to read from stdin: {}", e)))?;
+        buffer
+    } else {
+        fs::read_to_string(&file)
+            .map_err(|e| XmlError::custom(format!("Failed to read XML file: {}", e)))?
+    };
 
     // Determine schema file path
     let schema_path = if let Some(s) = schema {
@@ -38,8 +47,13 @@ pub fn execute(file: PathBuf, schema: Option<PathBuf>, detailed: bool) -> Result
     };
 
     // Parse schema
-    let schema = parse_xsd(&schema_path)
-        .map_err(|e| XmlError::ValidationError(format!("Failed to parse schema: {}", e)))?;
+    let schema = match parse_xsd(&schema_path) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("Error: Schema error: {}", e);
+            process::exit(3);
+        }
+    };
 
     if detailed {
         eprintln!("Loaded schema: {}", schema_path.display());
@@ -49,8 +63,13 @@ pub fn execute(file: PathBuf, schema: Option<PathBuf>, detailed: bool) -> Result
     }
 
     // Validate XML against schema
-    let result = validate_against_schema(&xml_content, &schema)
-        .map_err(|e| XmlError::ValidationError(format!("Validation failed: {}", e)))?;
+    let result = match validate_against_schema(&xml_content, &schema) {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("Error: XML parsing error: {}", e);
+            process::exit(2);
+        }
+    };
 
     if result.valid {
         println!("✓ XML is valid according to schema");

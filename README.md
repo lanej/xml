@@ -10,6 +10,7 @@ A modern, fast, and safe XML tool for viewing, querying, formatting, and validat
 - ✅ v0.1.0 Core CLI MVP - COMPLETE (27/27 tasks, 99/99 tests passing)
 - ✅ v0.2.0 LSP Server - COMPLETE (54/54 unit tests passing, integration tests passing)
 - ✅ v0.2.0 MCP Server - COMPLETE (4 tools, 1 prompt, integration tests passing)
+- ✅ v0.2.1 XSD Schema Support - COMPLETE (101 unit tests, 84 integration tests, 7 MCP tests, 14 error tests passing)
 
 ## Features
 
@@ -18,6 +19,7 @@ A modern, fast, and safe XML tool for viewing, querying, formatting, and validat
 - 🔎 **Query** - Execute XPath 1.0 queries with multiple output formats (text, JSON, XML, CSV)
 - ✨ **Format** - Pretty-print XML with configurable indentation
 - ✅ **Validate** - Check well-formedness with detailed error messages
+- 🎯 **Schema Validation** (NEW in v0.2.1) - Validate XML against XSD schemas with detailed constraint checking
 
 ### LSP Mode (NEW in v0.2.0)
 - 🔴 **Real-time Validation** - Live well-formedness checking with diagnostics
@@ -26,6 +28,7 @@ A modern, fast, and safe XML tool for viewing, querying, formatting, and validat
 - 📚 **Hover Information** - Element and attribute details on hover
 - ✨ **Code Completion** - Auto-complete elements, attributes, and closing tags
 - 📁 **Folding Ranges** - Code folding support
+- 🎯 **Schema-Aware Editing** (NEW in v0.2.1) - XSD schema-aware completions and hover documentation
 
 ### MCP Mode (NEW in v0.2.0)
 - 🔎 **XPath Queries** - Execute XPath 1.0 queries with multiple output formats
@@ -33,6 +36,7 @@ A modern, fast, and safe XML tool for viewing, querying, formatting, and validat
 - ✨ **Formatting** - Pretty-print XML with configurable indentation
 - 📊 **Structure Analysis** - Get hierarchical JSON representation of XML documents
 - 📚 **AI Guidance** - Built-in prompt for systematic XML analysis
+- 🎯 **Schema Validation** (NEW in v0.2.1) - Validate XML against XSD schemas programmatically
 
 ### Quality
 - 🚀 **Fast** - Streaming parser for constant memory usage
@@ -185,6 +189,37 @@ xml validate --keep-going malformed.xml
 # Get detailed explanations
 xml validate --detailed problematic.xml
 ```
+
+### `xml validate-schema [FILE]` (NEW in v0.2.1)
+
+Validate XML documents against XSD (XML Schema Definition) 1.0 schemas with detailed constraint checking.
+
+**Options:**
+- `--schema <PATH>` - Path to XSD schema file (auto-discovers from filename if not specified)
+- `--detailed` - Show detailed error explanations including constraint types
+
+**Exit Codes:**
+- `0` - XML is valid according to schema
+- `1` - Schema validation errors found
+- `2` - XML well-formedness errors
+- `3` - Schema file not found or cannot be loaded
+
+**Examples:**
+```bash
+# Validate against a specific schema
+xml validate-schema examples/books.xml --schema examples/books.xsd
+
+# Auto-discover schema (looks for books.xsd in same directory)
+xml validate-schema examples/books.xml
+
+# Get detailed validation errors
+xml validate-schema document.xml --schema schema.xsd --detailed
+
+# Validate from stdin
+cat document.xml | xml validate-schema - --schema schema.xsd
+```
+
+**See also:** The `examples/` directory contains a complete working example with `books.xml` and `books.xsd`.
 
 ### `xml completions <SHELL>`
 

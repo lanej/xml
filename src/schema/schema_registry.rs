@@ -41,6 +41,22 @@ impl SchemaRegistry {
     /// # Errors
     ///
     /// Returns a `SchemaError` if parsing fails.
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use xml::schema::SchemaRegistry;
+    /// use std::path::Path;
+    ///
+    /// let registry = SchemaRegistry::new();
+    /// let schema = registry.parse_and_cache(Path::new("books.xsd"))?;
+    /// println!("Cached schema with {} elements", schema.global_elements.len());
+    ///
+    /// // Second call returns cached version
+    /// let schema2 = registry.parse_and_cache(Path::new("books.xsd"))?;
+    /// assert!(std::sync::Arc::ptr_eq(&schema, &schema2));
+    /// # Ok::<(), xml::schema::SchemaError>(())
+    /// ```
     pub fn parse_and_cache(&self, path: &Path) -> SchemaResult<Arc<Schema>> {
         // Check cache first
         {

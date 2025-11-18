@@ -3,10 +3,12 @@
 use crate::models::types::XPathResult;
 use crate::models::xpath::evaluate_xpath;
 use crate::readers::tree::TreeReader;
+use crate::schema::{parse_xsd, validate_against_schema};
 use crate::utils::XmlError;
 use quick_xml::events::Event;
 use quick_xml::{Reader, Writer};
 use serde_json::{json, Value};
+use std::path::PathBuf;
 
 /// Execute XPath query on XML
 pub fn xml_query(xml_source: &str, xpath: &str, format: Option<&str>) -> Result<String, XmlError> {
@@ -235,6 +237,56 @@ pub fn xml_get_structure(xml_source: &str) -> Result<Value, XmlError> {
     }))
 }
 
+/// Validate XML against XSD schema
+pub fn xml_validate_schema(xml_source: &str, schema_path: Option<&str>) -> Result<Value, XmlError> {
+    // Determine schema path
+    let schema_path_buf = if let Some(path) = schema_path {
+        PathBuf::from(path)
+    } else {
+        return Err(XmlError::Custom(
+            "schema_path is required for schema validation".to_string(),
+        ));
+    };
+
+    // Parse schema
+    let schema = parse_xsd(&schema_path_buf).map_err(|e| {
+        XmlError::Custom(format!("Failed to parse schema at {:?}: {}", schema_path_buf, e))
+    })?;
+
+    // Validate XML against schema
+    let result = validate_against_schema(xml_source, &schema).map_err(|e| {
+        XmlError::Custom(format!("Validation error: {}", e))
+    })?;
+
+    // Convert validation result to JSON
+    if result.valid {
+        Ok(json!({
+            "valid": true,
+            "message": "XML is valid according to schema"
+        }))
+    } else {
+        let errors: Vec<Value> = result
+            .errors
+            .iter()
+            .map(|err| {
+                json!({
+                    "line": err.line,
+                    "column": err.column,
+                    "element": err.element,
+                    "message": err.message,
+                    "constraint": err.constraint
+                })
+            })
+            .collect();
+
+        Ok(json!({
+            "valid": false,
+            "errors": errors,
+            "message": format!("XML is NOT valid according to schema ({} errors found)", errors.len())
+        }))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -274,5 +326,54 @@ mod tests {
         let xml = "<root><title>Test</title></root>";
         let result = xml_query(xml, "//title", None).unwrap();
         assert!(result.contains("Test"));
+    }
+
+    #[test]
+    fn test_xml_validate_schema_valid() {
+        use std::io::Write;
+        use tempfile::NamedTempFile;
+
+        // Create a simple XSD schema
+        let xsd = r#"<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="root" type="xs:string"/>
+</xs:schema>"#;
+
+        let xml = r#"<?xml version="1.0"?>
+<root>test</root>"#;
+
+        let mut schema_file = NamedTempFile::new().unwrap();
+        schema_file.write_all(xsd.as_bytes()).unwrap();
+        schema_file.flush().unwrap();
+
+        let result = xml_validate_schema(xml, Some(schema_file.path().to_str().unwrap())).unwrap();
+        assert_eq!(result["valid"], true);
+    }
+
+    #[test]
+    fn test_xml_validate_schema_invalid() {
+        use std::io::Write;
+        use tempfile::NamedTempFile;
+
+        // Create XSD with required attribute
+        let xsd = r#"<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="book" type="BookType"/>
+  <xs:complexType name="BookType">
+    <xs:attribute name="isbn" type="xs:string" use="required"/>
+  </xs:complexType>
+</xs:schema>"#;
+
+        // XML without required attribute
+        let xml = r#"<?xml version="1.0"?>
+<book>test</book>"#;
+
+        let mut schema_file = NamedTempFile::new().unwrap();
+        schema_file.write_all(xsd.as_bytes()).unwrap();
+        schema_file.flush().unwrap();
+
+        let result = xml_validate_schema(xml, Some(schema_file.path().to_str().unwrap())).unwrap();
+        assert_eq!(result["valid"], false);
+        assert!(result["errors"].is_array());
     }
 }

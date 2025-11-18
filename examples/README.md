@@ -1,65 +1,64 @@
 # XML Schema Examples
 
-This directory contains example XML files and their corresponding XSD schemas for testing schema-aware features.
+This directory contains example XML and XSD files demonstrating schema validation features.
 
-## Books Example
+## Books Library Example
 
-Demonstrates a book catalog with XSD schema validation.
+The `books.xml` and `books.xsd` files demonstrate a complete library catalog system with:
 
-### Files
+- **books.xsd**: XSD schema defining the structure of a library catalog
+  - Multiple complex types (Library, Category, Book, Author)
+  - Required and optional elements
+  - Required attributes (isbn, established, category name)
+  - Simple type enumeration (Format: Hardcover, Paperback, eBook)
+  - Comprehensive documentation annotations
 
-- **books.xsd** - XSD schema defining the structure of a book catalog
-  - Root element: `catalog` containing multiple `book` elements
-  - Complex type: `BookType` with title, author, year, price, category
-  - Simple type: `CategoryType` with enumeration values
-  - Required attribute: `isbn`
-  - Optional attribute: `edition`
-
-- **books.xml** - Valid XML document conforming to books.xsd
-  - Contains 3 book entries
-  - Demonstrates required/optional attributes
-  - Shows enumeration usage for categories
-  - Includes namespace declarations and schema location
+- **books.xml**: Sample library catalog conforming to the schema
+  - Multiple categories (Fiction, Science, Technology)
+  - Books with complete metadata
+  - Authors with birth years
+  - Various book formats
 
 ## Usage
 
 ### CLI Validation
 
-```bash
-# Validate XML against schema
-xml validate-schema examples/books.xml --schema examples/books.xsd
+Validate the XML file against its schema:
 
-# Auto-discover schema from xsi:schemaLocation
-xml validate-schema examples/books.xml
+```bash
+xml validate-schema examples/books.xml --schema examples/books.xsd
 ```
 
-### LSP Integration
+### LSP Schema-Aware Editing
 
-Open `books.xml` in your editor with the XML LSP server running:
-- Completions will show valid child elements based on schema
-- Attribute completions indicate required vs optional
-- Hover shows schema documentation
-- Category values suggest enum options: fiction, non-fiction, technical, biography, other
+1. Open `books.xml` in your editor with the XML LSP server configured
+2. The LSP will automatically discover `books.xsd` (same directory, matching name)
+3. Get schema-aware completions when adding new elements
+4. Hover over elements to see schema documentation
+5. Validation errors appear in real-time
 
-### MCP Integration
+### MCP Tool
+
+Use the MCP tool to validate programmatically:
 
 ```json
 {
   "name": "xml_validate_schema",
   "arguments": {
-    "xml_source": "<contents of books.xml>",
+    "xml_source": "<file contents>",
     "schema_path": "examples/books.xsd"
   }
 }
 ```
 
-## Schema Features Demonstrated
+## Testing Schema Violations
 
-1. **Global Elements**: `catalog`
-2. **Complex Types**: `BookType` with sequence content model
-3. **Simple Types**: `CategoryType` with enumerations
-4. **Attributes**: Required (`isbn`) and optional (`edition`)
-5. **Occurrences**: `minOccurs="0"`, `maxOccurs="unbounded"`
-6. **Documentation**: `xs:annotation` and `xs:documentation` elements
-7. **Namespaces**: Target namespace and schema location
-8. **Data Types**: xs:string, xs:integer, xs:decimal
+Try these modifications to see validation errors:
+
+1. Remove the `isbn` attribute from a book (required attribute)
+2. Add an unknown element like `<rating>5</rating>` inside a book
+3. Change a format to `"PDF"` (not in enumeration: Hardcover, Paperback, eBook)
+4. Remove a required element like `<title>`
+5. Add a second `<name>` element to library (violates sequence)
+
+The schema validator will report detailed errors with line numbers and constraint violations.

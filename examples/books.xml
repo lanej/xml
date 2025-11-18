@@ -1,31 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<catalog xmlns="http://example.com/books"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://example.com/books books.xsd">
-
-  <book isbn="978-0-7475-3269-9" edition="1">
-    <title>Harry Potter and the Philosopher's Stone</title>
-    <author>J.K. Rowling</author>
-    <year>1997</year>
-    <price>19.99</price>
-    <category>fiction</category>
-  </book>
-
-  <book isbn="978-0-618-00222-1">
-    <title>The Lord of the Rings</title>
-    <author>J.R.R. Tolkien</author>
-    <year>1954</year>
-    <price>29.99</price>
-    <category>fiction</category>
-  </book>
-
-  <book isbn="978-0-13-110362-7" edition="3">
-    <title>The C Programming Language</title>
-    <author>Brian W. Kernighan</author>
-    <author>Dennis M. Ritchie</author>
-    <year>1988</year>
-    <price>39.99</price>
-    <category>technical</category>
-  </book>
-
-</catalog>
+<library established="1925">
+  <name>Central City Public Library</name>
+  <location>123 Main Street, Central City</location>
+  
+  <category name="Fiction">
+    <book isbn="978-0-061-12008-4" available="true">
+      <title>To Kill a Mockingbird</title>
+      <author>
+        <name>Harper Lee</name>
+        <born>1926</born>
+      </author>
+      <publisher>J. B. Lippincott &amp; Co.</publisher>
+      <year>1960</year>
+      <pages>324</pages>
+      <format>Hardcover</format>
+    </book>
+    
+    <book isbn="978-0-7432-7356-5" available="false">
+      <title>1984</title>
+      <author>
+        <name>George Orwell</name>
+        <born>1903</born>
+      </author>
+      <publisher>Secker &amp; Warburg</publisher>
+      <year>1949</year>
+      <pages>328</pages>
+      <format>Paperback</format>
+    </book>
+  </category>
+  
+  <category name="Science">
+    <book isbn="978-0-375-50832-5" available="true">
+      <title>A Brief History of Time</title>
+      <author>
+        <name>Stephen Hawking</name>
+        <born>1942</born>
+      </author>
+      <publisher>Bantam Books</publisher>
+      <year>1988</year>
+      <pages>256</pages>
+      <format>Hardcover</format>
+    </book>
+    
+    <book isbn="978-0-307-58837-1" available="true">
+      <title>The Immortal Life of Henrietta Lacks</title>
+      <author>
+        <name>Rebecca Skloot</name>
+        <born>1972</born>
+      </author>
+      <publisher>Crown Publishing</publisher>
+      <year>2010</year>
+      <pages>381</pages>
+      <format>eBook</format>
+    </book>
+  </category>
+  
+  <category name="Technology">
+    <book isbn="978-0-262-03384-8" available="true">
+      <title>The Innovators</title>
+      <author>
+        <name>Walter Isaacson</name>
+        <born>1952</born>
+      </author>
+      <publisher>Simon &amp; Schuster</publisher>
+      <year>2014</year>
+      <pages>542</pages>
+      <format>Hardcover</format>
+    </book>
+  </category>
+</library>

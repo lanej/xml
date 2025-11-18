@@ -1,72 +1,150 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
-           targetNamespace="http://example.com/books"
-           xmlns="http://example.com/books"
-           elementFormDefault="qualified">
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
-  <!-- Root element -->
-  <xs:element name="catalog">
+  <!-- Root element: library -->
+  <xs:element name="library" type="LibraryType">
     <xs:annotation>
-      <xs:documentation>A catalog of books</xs:documentation>
+      <xs:documentation>
+        A library catalog containing books organized by category.
+      </xs:documentation>
     </xs:annotation>
-    <xs:complexType>
-      <xs:sequence>
-        <xs:element name="book" type="BookType" minOccurs="0" maxOccurs="unbounded"/>
-      </xs:sequence>
-    </xs:complexType>
   </xs:element>
 
-  <!-- Book complex type -->
-  <xs:complexType name="BookType">
+  <!-- Library complex type -->
+  <xs:complexType name="LibraryType">
     <xs:annotation>
-      <xs:documentation>Represents a book with title, author, and metadata</xs:documentation>
+      <xs:documentation>
+        The main library structure containing metadata and book collections.
+      </xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <xs:element name="title" type="xs:string">
+      <xs:element name="name" type="xs:string">
         <xs:annotation>
-          <xs:documentation>The title of the book</xs:documentation>
+          <xs:documentation>Name of the library</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="author" type="xs:string" maxOccurs="unbounded">
+      <xs:element name="location" type="xs:string">
         <xs:annotation>
-          <xs:documentation>One or more authors of the book</xs:documentation>
+          <xs:documentation>Physical location or address</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="year" type="xs:integer">
+      <xs:element name="category" type="CategoryType" minOccurs="1" maxOccurs="unbounded">
         <xs:annotation>
-          <xs:documentation>Year of publication</xs:documentation>
+          <xs:documentation>Book categories in the library</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="price" type="xs:decimal" minOccurs="0">
-        <xs:annotation>
-          <xs:documentation>Price of the book</xs:documentation>
-        </xs:annotation>
-      </xs:element>
-      <xs:element name="category" type="CategoryType"/>
     </xs:sequence>
-    <xs:attribute name="isbn" type="xs:string" use="required">
+    <xs:attribute name="established" type="xs:integer" use="required">
       <xs:annotation>
-        <xs:documentation>ISBN number (required)</xs:documentation>
-      </xs:annotation>
-    </xs:attribute>
-    <xs:attribute name="edition" type="xs:integer">
-      <xs:annotation>
-        <xs:documentation>Edition number (optional)</xs:documentation>
+        <xs:documentation>Year the library was established</xs:documentation>
       </xs:annotation>
     </xs:attribute>
   </xs:complexType>
 
-  <!-- Category simple type with enumeration -->
-  <xs:simpleType name="CategoryType">
+  <!-- Category complex type -->
+  <xs:complexType name="CategoryType">
     <xs:annotation>
-      <xs:documentation>Book category</xs:documentation>
+      <xs:documentation>
+        A category of books (e.g., Fiction, Non-Fiction, Science).
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="book" type="BookType" minOccurs="1" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>Books in this category</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="name" type="xs:string" use="required">
+      <xs:annotation>
+        <xs:documentation>Name of the category</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+  </xs:complexType>
+
+  <!-- Book complex type -->
+  <xs:complexType name="BookType">
+    <xs:annotation>
+      <xs:documentation>
+        Information about a single book including title, author, and publication details.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="title" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Book title</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="author" type="AuthorType" minOccurs="1" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>Book authors (one or more)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="publisher" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Publisher name (optional)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="year" type="xs:integer">
+        <xs:annotation>
+          <xs:documentation>Publication year</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="pages" type="xs:integer" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Number of pages (optional)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="format" type="FormatType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Book format (optional)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="isbn" type="xs:string" use="required">
+      <xs:annotation>
+        <xs:documentation>International Standard Book Number (required)</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="available" type="xs:boolean" default="true">
+      <xs:annotation>
+        <xs:documentation>Whether the book is currently available for checkout</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+  </xs:complexType>
+
+  <!-- Author complex type -->
+  <xs:complexType name="AuthorType">
+    <xs:annotation>
+      <xs:documentation>
+        Author information including name and optional birth year.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="name" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Author's full name</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="born" type="xs:integer" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Author's birth year (optional)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Format simple type with enumeration -->
+  <xs:simpleType name="FormatType">
+    <xs:annotation>
+      <xs:documentation>
+        Allowed book formats: Hardcover, Paperback, or eBook.
+      </xs:documentation>
     </xs:annotation>
     <xs:restriction base="xs:string">
-      <xs:enumeration value="fiction"/>
-      <xs:enumeration value="non-fiction"/>
-      <xs:enumeration value="technical"/>
-      <xs:enumeration value="biography"/>
-      <xs:enumeration value="other"/>
+      <xs:enumeration value="Hardcover"/>
+      <xs:enumeration value="Paperback"/>
+      <xs:enumeration value="eBook"/>
     </xs:restriction>
   </xs:simpleType>
 

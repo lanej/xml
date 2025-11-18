@@ -47,6 +47,7 @@ pub mod helpers;
 // Command test modules
 mod format_tests;
 mod query_tests;
+mod validate_schema_tests;
 mod validate_tests;
 mod view_tests;
 

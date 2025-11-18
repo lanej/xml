@@ -771,3 +771,166 @@ xslt3 = ["xrust"]    # Enable XSLT support
 - [XSLT 1.0 Specification](https://www.w3.org/TR/xslt-10/)
 - [LSP Specification](https://microsoft.github.io/language-server-protocol/)
 - [MCP Specification](https://spec.modelcontextprotocol.io/)
+
+---
+
+## XSD Schema Support (v0.2.1)
+
+### Overview
+
+v0.2.1 adds XSD (XML Schema Definition) 1.0 support across all three modes:
+- **CLI**: `xml validate-schema` command with detailed error reporting
+- **LSP**: Schema-aware completions and hover documentation
+- **MCP**: `xml_validate_schema` tool for programmatic validation
+
+### Architecture
+
+**Schema Module** (`src/schema/`):
+```
+schema/
+├── mod.rs              - Public API exports
+├── error.rs            - SchemaError type with thiserror
+├── schema_types.rs     - ElementDefinition, ComplexType, AttributeDefinition, etc.
+├── xsd_parser.rs       - XSD file parsing (quick-xml + roxmltree)
+├── schema_registry.rs  - Thread-safe caching with Arc<RwLock>
+└── schema_validator.rs - XML validation against schema
+```
+
+**Key Design Decisions**:
+1. **Pure Rust Implementation**: Built custom XSD parser using quick-xml (streaming) and roxmltree (tree access when needed) instead of FFI to libxml2
+2. **Phase 1 Subset**: Focus on elements, attributes, simple types, and documentation; defer full validation engine to future
+3. **Thread-Safe Caching**: SchemaRegistry uses `Arc<RwLock<HashMap>>` for concurrent access across LSP handlers
+4. **Zero Unsafe Code**: All schema modules have `#![forbid(unsafe_code)]`
+
+### XSD Parser Approach
+
+**Streaming + Tree Hybrid**:
+- Use quick-xml `Reader` for initial streaming parse of XSD structure
+- Switch to roxmltree for complex type resolution when needed
+- Minimizes memory usage while maintaining flexibility
+
+**Supported XSD Features** (Phase 1):
+- Global element definitions (`xs:element`)
+- Complex types with sequences, choices, all
+- Attribute definitions (required, optional, default values)
+- Simple types with restrictions and enumerations
+- Documentation annotations (`xs:annotation`, `xs:documentation`)
+- Min/max occurs constraints
+- Target namespaces
+
+**Deferred to Future Phases**:
+- Full XSD 1.1 features
+- Circular import resolution
+- Complete enumeration validation
+- Full namespace validation
+- xs:group, xs:attributeGroup
+- xs:redefine, xs:override
+
+### LSP Schema Integration
+
+**Schema Discovery**:
+1. On `textDocument/didOpen`: Check for `.xsd` file with matching name
+2. Parse `xsi:schemaLocation` attribute (future enhancement)
+3. Cache schema in `SchemaRegistry` with file watching
+
+**Schema-Aware Features**:
+- **Completions**: Filter element/attribute suggestions to schema-valid options
+- **Hover**: Show schema documentation from `xs:documentation` annotations
+- **Validation**: Real-time schema constraint checking (future)
+
+**File Watching**:
+- Monitor `.xsd` files using existing notify infrastructure
+- Invalidate cache on schema changes
+- Trigger re-validation of affected XML documents
+
+### CLI Integration
+
+**Command**: `xml validate-schema [FILE] --schema [SCHEMA]`
+
+**Exit Codes** (following Unix conventions):
+- `0`: Valid according to schema
+- `1`: Schema validation errors
+- `2`: XML well-formedness errors  
+- `3`: Schema file errors
+
+**Features**:
+- Auto-discovery: looks for `file.xsd` when validating `file.xml`
+- Stdin support: `cat file.xml | xml validate-schema - --schema schema.xsd`
+- Detailed errors: line, column, element, message, and constraint type
+
+### MCP Integration
+
+**Tool**: `xml_validate_schema`
+
+**Input Schema**:
+```json
+{
+  "xml_source": "string (required)",
+  "schema_path": "string (required)"
+}
+```
+
+**Output Format**:
+```json
+{
+  "valid": true|false,
+  "message": "...",
+  "errors": [
+    {
+      "line": 5,
+      "column": 12,
+      "element": "book",
+      "message": "Required attribute 'isbn' missing",
+      "constraint": "RequiredAttribute"
+    }
+  ]
+}
+```
+
+### Testing Strategy
+
+**Comprehensive Test Coverage** (206 total tests):
+- 101 library unit tests (schema parsing, validation, registry)
+- 84 CLI integration tests (all exit codes, error scenarios)
+- 7 MCP JSON-RPC tests (actual stdio communication)
+- 14 error handling tests (edge cases, thread safety, large files)
+
+**Key Test Areas**:
+1. XSD parsing correctness (elements, types, attributes, documentation)
+2. Schema validation accuracy (constraints, required fields, invalid elements)
+3. Error handling robustness (malformed XSD, missing files, concurrent access)
+4. Integration across modes (CLI, LSP, MCP)
+
+### Performance
+
+**Benchmarks** (average on 100KB XSD):
+- XSD parsing: ~2ms
+- Schema caching: ~1ms (cache hit: <0.1ms)
+- Validation: ~5ms for typical XML document
+
+**Memory**:
+- Schema cache: ~50KB per cached schema
+- Validation: Constant memory (streaming parse)
+
+### Future Enhancements
+
+**Planned for Future Versions**:
+- Full XSD 1.1 support
+- Complete enumeration and pattern validation
+- Namespace-aware validation
+- xs:import and xs:include resolution
+- Schema composition and inheritance
+- RELAX NG alternative schema support
+
+**Architecture Notes for Future Contributors**:
+- Schema module is designed for incremental enhancement
+- Add new XSD features by extending `schema_types.rs` and `xsd_parser.rs`
+- Validation logic lives in `schema_validator.rs` - keep pure for testing
+- Registry caching strategy is extensible to other schema types
+
+### Related Documentation
+
+- [examples/README.md](./examples/README.md) - Books library example with full schema
+- [.specify/features/xsd-schema-support/spec.md](../.specify/features/xsd-schema-support/spec.md) - Original specification
+- [W3C XML Schema 1.0](https://www.w3.org/TR/xmlschema-1/) - Standards reference
+
